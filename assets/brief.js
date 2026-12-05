@@ -8,6 +8,9 @@
   const live = config?.enabled === true && typeof config.version === 'string';
   $('#mode').textContent = live ? 'Приём заявок открыт. Проверьте параметры перед отправкой.' :
     'Учебный режим. Пройдите бриф на примере: контактные поля и ссылки закрыты для ввода, письмо отправляться не будет.';
+  const labels=await fetch('content/brief.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  if(labels.heading)document.querySelector('.brief h1').textContent=labels.heading;
+  if(labels.note)document.querySelector('.brief-side > p').textContent=labels.note;
   let options;
   try {
     const result = await fetch('assets/options.json');
@@ -48,7 +51,7 @@
   function checkbox(key,label) {
     return '<label class="option"><input type="checkbox" name="'+key+'" '+(d[key]?'checked':'')+'>'+label+'</label>';
   }
-  const summaryRows=()=>[['Тип видео',d.type],['Хронометраж',d.duration],['Формат',d.format],['Назначение',d.purpose],['Материалы',d.materials.join(', ')],['Объём',d.volume],['Желаемая дата',d.date||'По согласованию'],['Графика',d.graphics?'Да':'Нет'],['ИИ-сцены',d.ai?'Да':'Нет'],['Срочный монтаж',d.urgent?'Да':'Нет']];
+  const summaryRows=()=>[['Тип видео',d.type],['Хронометраж',d.duration],['Формат',d.format],['Назначение',d.purpose],['Материалы',d.materials.join(', ')],['Объём',d.volume],[labels.dateLabel||'Желаемая дата',d.date||'По согласованию'],['Графика',d.graphics?'Да':'Нет'],[labels.aiLabel||'ИИ-сцены',d.ai?'Да':'Нет'],[labels.urgentLabel||'Срочный монтаж',d.urgent?'Да':'Нет']];
   function cost() {
     if (![d.type,d.duration,d.volume].every(Boolean)) return null;
     const hours=[3,3,4,2,2][options.type.indexOf(d.type)]+[0,2,5][options.duration.indexOf(d.duration)]+[0,2,4][options.volume.indexOf(d.volume)]+(d.graphics?2:0)+(d.ai?2:0);
@@ -59,13 +62,13 @@
   }
   function draw() {
     const stages = [
-      ()=>select('type','Тип видео *'),
-      ()=>select('duration','Хронометраж *')+select('format','Формат кадра *')+select('purpose','Где покажут видео? *'),
-      ()=>'<fieldset><legend>Какие материалы уже есть? *</legend>'+options.materials.map(v=>'<label class="option"><input type="checkbox" name="materials" value="'+escape(v)+'" '+(d.materials.includes(v)?'checked':'')+'>'+escape(v)+'</label>').join('')+'</fieldset>'+select('volume','Объём материала для просмотра *')+field('links','Ссылки на файлы, по одной в строке','textarea',2000),
-      ()=>field('date','Желаемая дата','date')+checkbox('graphics','Монтажная графика')+checkbox('ai','ИИ-сцены')+checkbox('urgent','Срочный монтаж'),
-      ()=>'<details open><summary>Параметры перед отправкой</summary>'+pairs(summaryRows())+'</details>'+field('name','Имя *','text',100,true)+field('email','Email','email',200)+field('contact','Телефон или Telegram (достаточно одного способа связи)')+field('description','Описание задачи *','textarea',3000,true)+'<p><a class="textlink" href="legal/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></p><label class="consent"><input type="checkbox" name="consent" required '+(d.consent?'checked':'')+'><span>Даю <a href="legal/consent.html" target="_blank" rel="noopener">отдельное согласие на обработку персональных данных</a> для рассмотрения заявки.</span></label>'
+      ()=>select('type',labels.typeLabel||'Тип видео *'),
+      ()=>select('duration',labels.durationLabel||'Хронометраж *')+select('format',labels.formatLabel||'Формат кадра *')+select('purpose',labels.purposeLabel||'Где покажут видео? *'),
+      ()=>'<fieldset><legend>Какие материалы уже есть? *</legend>'+options.materials.map(v=>'<label class="option"><input type="checkbox" name="materials" value="'+escape(v)+'" '+(d.materials.includes(v)?'checked':'')+'>'+escape(v)+'</label>').join('')+'</fieldset>'+select('volume',labels.volumeLabel||'Объём материала для просмотра *')+field('links',labels.linksLabel||'Ссылки на файлы, по одной в строке','textarea',2000),
+      ()=>field('date','Желаемая дата','date')+checkbox('graphics',labels.graphicsLabel||'Монтажная графика')+checkbox('ai','ИИ-сцены')+checkbox('urgent','Срочный монтаж'),
+      ()=>'<details open><summary>Параметры перед отправкой</summary>'+pairs(summaryRows())+'</details>'+field('name',labels.nameLabel||'Имя *','text',100,true)+field('email',labels.emailLabel||'Email','email',200)+field('contact',labels.contactLabel||'Телефон или Telegram (достаточно одного способа связи)')+field('description',labels.descriptionLabel||'Описание задачи *','textarea',3000,true)+'<p><a class="textlink" href="legal/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></p><label class="consent"><input type="checkbox" name="consent" required '+(d.consent?'checked':'')+'><span>Даю <a href="legal/consent.html" target="_blank" rel="noopener">отдельное согласие на обработку персональных данных</a> для рассмотрения заявки.</span></label>'
     ];
-    $('#questions').innerHTML='<h2>'+['Выберите направление','Параметры видео','Исходные материалы','Сроки и опции','Контакты и проверка'][step]+'</h2>'+stages[step]();
+    $('#questions').innerHTML='<h2>'+(Array.isArray(labels.stageTitles)&&labels.stageTitles.length===5?labels.stageTitles:['Выберите направление','Параметры видео','Исходные материалы','Сроки и опции','Контакты и проверка'])[step]+'</h2>'+stages[step]();
     $('#count').textContent='Шаг '+(step+1)+' из 5';
     $('#progress').value=step+1;
     $('#back').disabled=step===0;

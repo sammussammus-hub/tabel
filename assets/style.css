@@ -229,3 +229,21 @@
 .display,.section-title,.brand{font-weight:700}.reveal{opacity:1;transform:none}.skip{position:absolute;left:8px;top:-80px;background:white;padding:10px;z-index:90}.skip:focus{top:0}.service .textlink{display:inline-block;margin-top:18px}.steps li{padding:.5rem}.case-card:first-child .case-thumb{aspect-ratio:16/9}.case-card .eyebrow{display:block;margin-bottom:8px}.case-card a:hover h3{text-decoration:underline}.case-card{align-self:start}.section h1{overflow-wrap:break-word}.detail-copy{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:2rem 0}.detail-copy h2,.brief-side h2{font:700 2rem Oswald,sans-serif}.detail-copy p,dd{line-height:1.55}.brief-side strong{font:700 2rem Oswald,sans-serif}fieldset{border:0;padding:0;margin:0 0 1.5rem;min-width:0}legend{font:700 1.55rem Oswald,sans-serif;margin:1.1rem 0 .7rem}.option{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--line);margin:.4rem 0;cursor:pointer}.option:has(:checked){background:var(--lav);border-color:var(--accent)}input{accent-color:var(--accent)}progress{width:100%;accent-color:var(--accent)}dl{margin:1rem 0 2rem}dt{font-weight:600;margin-top:.7rem}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}.consent{display:flex;gap:.7rem;margin:1.2rem 0;align-items:baseline}.fields textarea{min-height:110px}.field:has(textarea){grid-column:1/-1}.field,.request-grid>*{min-width:0}summary{cursor:pointer}#message{font-weight:600}.case-grid .case-card:first-child{grid-row:auto}.case-grid{grid-template-columns:repeat(3,1fr)}.case-grid .case-card:first-child{grid-column:auto}.nav a[aria-current=page]{text-decoration:underline;text-underline-offset:4px}.foot a:focus-visible{outline-color:white}@media(max-width:700px){.case-grid,.detail-copy{grid-template-columns:1fr}}
 .team-num{opacity:.64}.receipt-id{overflow-wrap:anywhere}
 .legal-links{display:grid;gap:.55rem;font-size:.9rem}.legal-links a{text-decoration:underline;text-underline-offset:3px}.team-work{padding-top:2rem}.team-work p{max-width:65ch;line-height:1.55}.mode-note{line-height:1.5;border-left:3px solid var(--accent);padding-left:1rem}.brief .fields{margin:1rem 0}.brief .field{margin:.5rem 0}.brief .field :is(input,textarea,select){background:var(--surface)}.brief [readonly]{color:var(--text2)}.brief .consent a{text-decoration:underline}.brief .consent{background:var(--surface);padding:1rem}.brief :disabled{cursor:default}.legal-page{max-width:850px;padding:2rem 0 4rem}.legal-page p,.legal-page li{line-height:1.6}.legal-page a{text-decoration:underline}.brief [hidden]{display:none}
+
+
+/* Pages CMS content additions — preserve the existing visual system. */
+.video-shell .showreel-gif {display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9}
+.team-image {position:relative;overflow:hidden}
+.team-image img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.team-image > .mono, .team-image > .team-num {position:relative;z-index:1}
+.case-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:32px 0}
+.case-gallery img,.case-hero-image{max-width:100%;width:100%;height:auto;object-fit:cover}
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,6vw,92px);align-items:start}
+.contact-panel{background:#F8F9FF;padding:clamp(24px,4vw,48px)}
+.contact-panel a{overflow-wrap:anywhere}
+.contact-panel a:hover,.contact-panel a:focus-visible{text-decoration:underline}
+.contact-row{padding:24px 0;border-bottom:1px solid #B5B4F6}
+.contact-row .eyebrow{display:block;margin:0 0 12px}
+.contact-link{font-size:clamp(22px,2.4vw,34px);color:#393478;line-height:1.25}
+@media(max-width:720px){.contact-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.showreel-gif{animation:none}}

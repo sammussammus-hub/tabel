@@ -2,7 +2,7 @@
 # Открыть: https://app.pagescms.org/ → GitHub → sam mussammus-hub/tabel
 media:
   - name: uploads
-    label: Фотографии и GIF
+    label: Фотографии и GIF (до 10 МБ)
     input: assets/uploads
     output: assets/uploads
     rename: safe
@@ -16,7 +16,9 @@ content:
         label: Главная
         type: file
         path: content/home.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         fields:
           - { name: eyebrow, label: Подпись над заголовком, type: string }
           - { name: headlineFirst, label: Первая строка заголовка, type: string, required: true }
@@ -46,7 +48,9 @@ content:
         label: Услуги
         type: file
         path: content/services.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         list: true
         fields:
           - { name: id, label: Код категории, type: select, required: true, options: { values: [presentation, event, creator] } }
@@ -58,7 +62,9 @@ content:
         label: Страница «Контакты»
         type: file
         path: content/contacts.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         fields:
           - { name: eyebrow, label: Подпись раздела, type: string }
           - { name: heading, label: Заголовок, type: string }
@@ -72,7 +78,9 @@ content:
         label: Кейсы
         type: file
         path: content/cases.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         list: true
         fields:
           - { name: id, label: ID / slug латиницей, type: string, required: true, pattern: '^[a-z0-9-]+$' }
@@ -96,7 +104,9 @@ content:
         label: Команда
         type: file
         path: content/team.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         list: true
         fields:
           - { name: id, label: Уникальный код, type: string, required: true }
@@ -116,7 +126,9 @@ content:
         label: Тексты брифа
         type: file
         path: content/brief.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         fields:
           - { name: heading, label: Заголовок брифа, type: string }
           - { name: note, label: Пояснение к стоимости, type: text }
@@ -140,7 +152,9 @@ content:
         label: Безопасно редактируемые варианты
         type: file
         path: assets/options.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         fields:
           - { name: format, label: Форматы кадра, type: string, list: true }
           - { name: purpose, label: Назначения видео, type: string, list: true }
@@ -153,7 +167,9 @@ content:
         label: Сайт и контакты
         type: file
         path: content/site.json
-        operations: false
+        operations:
+          create: false
+          delete: false
         fields:
           - { name: title, label: Название сайта, type: string, required: true }
           - { name: tagline, label: Слоган, type: string }
