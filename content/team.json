@@ -1,0 +1,35 @@
+[
+  {
+    "id": "manager",
+    "name": "",
+    "role": "Менеджер проектов",
+    "description": "Уточняет задачу, согласует материалы, сроки и стоимость.",
+    "competences": "КОММУНИКАЦИЯ",
+    "photo": "",
+    "alt": "",
+    "sort": 1,
+    "visible": true
+  },
+  {
+    "id": "editor",
+    "name": "",
+    "role": "Монтажёр",
+    "description": "Выстраивает историю, ритм, звук и работу с видеосценами.",
+    "competences": "ПРОИЗВОДСТВО",
+    "photo": "",
+    "alt": "",
+    "sort": 2,
+    "visible": true
+  },
+  {
+    "id": "illustrator",
+    "name": "",
+    "role": "Иллюстратор",
+    "description": "Создаёт титры, визуальные материалы и графику для видео.",
+    "competences": "ВИЗУАЛ",
+    "photo": "",
+    "alt": "",
+    "sort": 3,
+    "visible": true
+  }
+]

@@ -1,0 +1,218 @@
+# Стандартная конфигурация Pages CMS 2.x для статического сайта ТАБЕЛЬ.
+# Открыть: https://app.pagescms.org/ → GitHub → sam mussammus-hub/tabel
+media:
+  - name: uploads
+    label: Фотографии и GIF (до 10 МБ)
+    input: assets/uploads
+    output: assets/uploads
+    rename: safe
+    extensions: [jpg, jpeg, png, webp, gif]
+content:
+  - name: pages
+    label: Страницы сайта
+    type: group
+    items:
+      - name: home
+        label: Главная
+        type: file
+        path: content/home.json
+        operations:
+          create: false
+          delete: false
+        fields:
+          - { name: eyebrow, label: Подпись над заголовком, type: string }
+          - { name: headlineFirst, label: Первая строка заголовка, type: string, required: true }
+          - { name: headlineSecond, label: Вторая строка заголовка, type: string, required: true }
+          - { name: description, label: Описание, type: text }
+          - { name: showreelVideo, label: Ссылка на видео MP4 / WebM, type: string, description: "Для больших видео используйте внешний HTTPS-хостинг. GIF имеет приоритет." }
+          - { name: showreelGif, label: GIF-шоурил, type: image }
+          - { name: showreelPoster, label: Обложка шоурила, type: image }
+          - { name: showreelLabel, label: Подпись на видео, type: string }
+          - { name: showreelHint, label: Пояснение под видео, type: string }
+          - { name: autoplay, label: Автовоспроизведение без звука, type: boolean }
+          - { name: captionOne, label: Первый формат, type: string }
+          - { name: captionTwo, label: Второй формат, type: string }
+          - { name: captionThree, label: Третий формат, type: string }
+          - { name: primaryText, label: Основная кнопка — текст, type: string }
+          - { name: primaryUrl, label: Основная кнопка — ссылка, type: string }
+          - { name: secondaryText, label: Вторая кнопка — текст, type: string }
+          - { name: secondaryUrl, label: Вторая кнопка — ссылка, type: string }
+          - { name: servicesEyebrow, label: Подпись раздела услуг, type: string }
+          - { name: servicesHeading, label: Заголовок услуг, type: string }
+          - { name: workflowEyebrow, label: Подпись этапов, type: string }
+          - { name: workflowHeading, label: Заголовок этапов, type: string }
+          - { name: workflowDescription, label: Описание процесса, type: text }
+          - { name: workflowSteps, label: Этапы работ, type: string, list: true }
+          - { name: seoTitle, label: SEO-заголовок страницы, type: string }
+      - name: services
+        label: Услуги
+        type: file
+        path: content/services.json
+        operations:
+          create: false
+          delete: false
+        list: true
+        fields:
+          - { name: id, label: Код категории, type: select, required: true, options: { values: [presentation, event, creator] } }
+          - { name: number, label: Номер / подпись, type: string }
+          - { name: title, label: Название услуги, type: string, required: true }
+          - { name: description, label: Описание, type: text }
+          - { name: buttonLabel, label: Надпись кнопки, type: string }
+      - name: sections
+        label: Тексты разделов
+        type: file
+        path: content/sections.json
+        operations:
+          create: false
+          delete: false
+        fields:
+          - { name: indexContactTitle, label: Заголовок контактов на главной, type: string }
+          - { name: indexContactDescription, label: Описание контактов на главной, type: text }
+          - { name: indexContactButton, label: Кнопка контактов на главной, type: string }
+          - { name: casesHeading, label: Заголовок каталога, type: string }
+          - { name: casesDescription, label: Описание каталога, type: text }
+          - { name: teamHeading, label: Заголовок команды, type: string }
+          - { name: teamDescription, label: Описание команды, type: text }
+          - { name: teamProcessHeading, label: Заголовок процесса, type: string }
+          - { name: teamProcessDescription, label: Описание процесса, type: text }
+          - { name: teamButton, label: Кнопка команды, type: string }
+      - name: contacts
+        label: Страница «Контакты»
+        type: file
+        path: content/contacts.json
+        operations:
+          create: false
+          delete: false
+        fields:
+          - { name: eyebrow, label: Подпись раздела, type: string }
+          - { name: heading, label: Заголовок, type: string }
+          - { name: description, label: Описание, type: text }
+          - { name: buttonText, label: Текст кнопки, type: string }
+  - name: portfolio
+    label: Портфолио
+    type: group
+    items:
+      - name: cases
+        label: Кейсы
+        type: file
+        path: content/cases.json
+        operations:
+          create: false
+          delete: false
+        list: true
+        fields:
+          - { name: id, label: ID / slug латиницей, type: string, required: true, pattern: '^[a-z0-9-]+$' }
+          - { name: category, label: Категория, type: select, required: true, options: { values: [presentation, event, creator, longform] } }
+          - { name: published, label: Показывать на сайте, type: boolean }
+          - { name: sort, label: Порядок в каталоге, type: number }
+          - { name: title, label: Название проекта, type: string, required: true }
+          - { name: subtitle, label: Заголовок карточки, type: string, required: true }
+          - { name: task, label: Задача, type: text }
+          - { name: method, label: Монтаж и графика, type: text }
+          - { name: result, label: Результат, type: text }
+          - { name: description, label: Полное описание, type: text }
+          - { name: year, label: Год, type: number }
+          - { name: client, label: Заказчик (только с разрешения), type: string }
+          - { name: cover, label: Обложка, type: image }
+          - { name: video, label: Видео (HTTPS или assets/media/), type: string }
+          - { name: gif, label: GIF-превью, type: image }
+          - { name: gallery, label: Фотогалерея, type: image, options: { multiple: true } }
+          - { name: seoDescription, label: SEO-описание, type: text }
+      - name: team
+        label: Команда
+        type: file
+        path: content/team.json
+        operations:
+          create: false
+          delete: false
+        list: true
+        fields:
+          - { name: id, label: Уникальный код, type: string, required: true }
+          - { name: name, label: Имя сотрудника, type: string }
+          - { name: role, label: Должность, type: string, required: true }
+          - { name: description, label: Описание работы, type: text }
+          - { name: competences, label: Компетенции, type: string }
+          - { name: photo, label: Фото, type: image }
+          - { name: alt, label: Описание фото, type: string }
+          - { name: sort, label: Порядок, type: number }
+          - { name: visible, label: Показывать на сайте, type: boolean }
+  - name: order
+    label: Бриф и калькулятор
+    type: group
+    items:
+      - name: brief
+        label: Тексты брифа
+        type: file
+        path: content/brief.json
+        operations:
+          create: false
+          delete: false
+        fields:
+          - { name: heading, label: Заголовок брифа, type: string }
+          - { name: note, label: Пояснение к стоимости, type: text }
+          - { name: stageTitles, label: Заголовки пяти этапов (сохраняйте порядок), type: string, list: { min: 5, max: 5 } }
+          - { name: typeLabel, label: Вопрос о типе видео, type: string }
+          - { name: durationLabel, label: Вопрос о длительности, type: string }
+          - { name: formatLabel, label: Вопрос о формате, type: string }
+          - { name: purposeLabel, label: Вопрос о назначении, type: string }
+          - { name: materialsLabel, label: Вопрос об исходных материалах, type: string }
+          - { name: volumeLabel, label: Вопрос об объёме материала, type: string }
+          - { name: linksLabel, label: Вопрос о ссылках на файлы, type: string }
+          - { name: dateLabel, label: Вопрос о сроке, type: string }
+          - { name: graphicsLabel, label: Галочка графики, type: string }
+          - { name: aiLabel, label: Галочка ИИ, type: string }
+          - { name: urgentLabel, label: Галочка срочности, type: string }
+          - { name: nameLabel, label: Имя клиента, type: string }
+          - { name: emailLabel, label: Email клиента, type: string }
+          - { name: contactLabel, label: Telegram / телефон клиента, type: string }
+          - { name: descriptionLabel, label: Описание задачи, type: string }
+      - name: brief_options
+        label: Безопасно редактируемые варианты
+        type: file
+        path: assets/options.json
+        operations:
+          create: false
+          delete: false
+        fields:
+          - { name: format, label: Форматы кадра, type: string, list: true }
+          - { name: purpose, label: Назначения видео, type: string, list: true }
+          - { name: materials, label: Типы материалов, type: string, list: true, description: "Не удаляйте вариант «Только идея»" }
+  - name: settings
+    label: Настройки
+    type: group
+    items:
+      - name: site
+        label: Сайт и контакты
+        type: file
+        path: content/site.json
+        operations:
+          create: false
+          delete: false
+        fields:
+          - { name: title, label: Название сайта, type: string, required: true }
+          - { name: tagline, label: Слоган, type: string }
+          - { name: logo, label: Логотип (изображение), type: image }
+          - { name: favicon, label: Favicon, type: image }
+          - { name: email, label: Почта по всем вопросам, type: string, required: true }
+          - { name: telegram, label: Telegram — имя, type: string }
+          - { name: telegramUrl, label: Telegram — ссылка, type: string }
+          - { name: seoDescription, label: SEO-описание сайта, type: text }
+          - { name: ogImage, label: Изображение для соцсетей, type: image }
+          - { name: footerNote, label: Подпись в подвале, type: string }
+          - name: navigation
+            label: Пункты меню
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Текст, type: string, required: true }
+              - { name: url, label: Ссылка, type: string, required: true }
+          - { name: primaryNavLabel, label: Кнопка меню — текст, type: string }
+          - { name: primaryNavUrl, label: Кнопка меню — ссылка, type: string }
+settings:
+  content:
+    merge: true
+  commit:
+    templates:
+      update: "cms: обновить {path}"
+      create: "cms: добавить {path}"
+      delete: "cms: удалить {path}"

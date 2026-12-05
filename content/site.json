@@ -1,0 +1,36 @@
+{
+  "title": "ТАБЕЛЬ",
+  "tagline": "Ваши истории. Наш монтаж.",
+  "logo": "",
+  "favicon": "",
+  "email": "Wawi.kd@yandex.ru",
+  "telegram": "@yulvim",
+  "telegramUrl": "https://t.me/yulvim",
+  "seoDescription": "ТАБЕЛЬ — монтаж презентаций и отчётов, видео с мероприятий, Reels и больших выпусков.",
+  "ogImage": "assets/media/showreel.webp",
+  "footerNote": "© «ТАБЕЛЬ», 2026. Демонстрационная версия.",
+  "navigation": [
+    {
+      "label": "Главная",
+      "url": "index.html"
+    },
+    {
+      "label": "Кейсы",
+      "url": "cases.html"
+    },
+    {
+      "label": "Бриф",
+      "url": "brief.html"
+    },
+    {
+      "label": "Команда",
+      "url": "team.html"
+    },
+    {
+      "label": "Контакты",
+      "url": "contacts.html"
+    }
+  ],
+  "primaryNavLabel": "Оставить заявку",
+  "primaryNavUrl": "brief.html"
+}
