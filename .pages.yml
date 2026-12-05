@@ -58,6 +58,24 @@ content:
           - { name: title, label: Название услуги, type: string, required: true }
           - { name: description, label: Описание, type: text }
           - { name: buttonLabel, label: Надпись кнопки, type: string }
+      - name: sections
+        label: Тексты разделов
+        type: file
+        path: content/sections.json
+        operations:
+          create: false
+          delete: false
+        fields:
+          - { name: indexContactTitle, label: Заголовок контактов на главной, type: string }
+          - { name: indexContactDescription, label: Описание контактов на главной, type: text }
+          - { name: indexContactButton, label: Кнопка контактов на главной, type: string }
+          - { name: casesHeading, label: Заголовок каталога, type: string }
+          - { name: casesDescription, label: Описание каталога, type: text }
+          - { name: teamHeading, label: Заголовок команды, type: string }
+          - { name: teamDescription, label: Описание команды, type: text }
+          - { name: teamProcessHeading, label: Заголовок процесса, type: string }
+          - { name: teamProcessDescription, label: Описание процесса, type: text }
+          - { name: teamButton, label: Кнопка команды, type: string }
       - name: contacts
         label: Страница «Контакты»
         type: file

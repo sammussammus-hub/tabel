@@ -62,8 +62,8 @@ async function showCatalog() {
         return;
       }
       document.title = (row.subtitle||row.title) + ' · ТАБЕЛЬ';
-      const video=safeAsset(row.video)||safeAsset('assets/media/'+row.category+'.mp4');
-      const cover=safeAsset(row.cover)||safeAsset('assets/media/'+row.category+'.webp');
+      const video=safeAsset(row.video);
+      const cover=safeAsset(row.cover);
       const gallery=(Array.isArray(row.gallery)?row.gallery:[]).map(path=>safeAsset(path)).filter(Boolean);
       const media=video ? '<div class="video-shell"><video controls playsinline preload="metadata" aria-label="'+escape(row.subtitle||row.title)+'" poster="'+escape(cover)+'" src="'+escape(video)+'"></video></div>' :
         (cover?'<img class="case-hero-image" src="'+escape(cover)+'" alt="'+escape(row.subtitle||row.title)+'">':'');
@@ -77,7 +77,7 @@ async function showCatalog() {
     function filter(key) {
       const matches = rows.filter(r => key==='all' || r.category===key);
       $('#catalog').innerHTML = matches.map(r => {
-        const cover=safeAsset(r.gif)||safeAsset(r.cover)||safeAsset('assets/media/'+r.category+'.webp');
+        const cover=safeAsset(r.gif)||safeAsset(r.cover);
         return '<article class="case-card"><a href="case.html?id='+encodeURIComponent(r.id)+'">'+
           (cover?'<img class="case-thumb" loading="lazy" src="'+escape(cover)+'" alt="'+escape(r.subtitle||r.title)+'">':'<div class="case-thumb"></div>')+
           '<div class="case-body"><div><span class="eyebrow">'+escape(r.title)+'</span><h3>'+escape(r.subtitle||r.title)+'</h3><p>'+escape(r.task||'')+'</p></div></div></a></article>';
@@ -143,8 +143,17 @@ async function applyCmsContent() {
     desc.name='description';desc.content=site.seoDescription||'ТАБЕЛЬ — монтаж видео';
     if(!desc.parentNode)document.head.append(desc);
     const og=$('meta[property="og:image"]')||document.createElement('meta');
-    og.setAttribute('property','og:image');og.content=safeAsset(site.ogImage);
+    og.setAttribute('property','og:image');og.content=safeAsset(site.ogImage)?new URL(safeAsset(site.ogImage),location.href).href:'';
     if(!og.parentNode)document.head.append(og);
+    if(safeAsset(site.logo)){
+      document.querySelectorAll('.brand').forEach(el=>{
+        const text=Array.from(el.childNodes).find(n=>n.nodeType===Node.TEXT_NODE);
+        if(text)text.textContent='';
+        const img=document.createElement('img');img.className='brand-logo';
+        img.src=safeAsset(site.logo);img.alt=site.title||'ТАБЕЛЬ';
+        el.prepend(img);
+      });
+    }
     if(safeAsset(site.favicon)){
       const icon=$('link[rel=icon]')||document.createElement('link');
       icon.rel='icon';icon.href=safeAsset(site.favicon);
@@ -155,6 +164,23 @@ async function applyCmsContent() {
       const e=$('#contactEmail'),t=$('#contactTelegram');
       if(e){e.textContent=site.email||'';e.href='mailto:'+(site.email||'').replace(/[^a-z0-9@._+-]/gi,'');}
       if(t){t.textContent=site.telegram||'';t.href=/^https:\/\/t\.me\/[A-Za-z0-9_]+$/.test(site.telegramUrl||'')?site.telegramUrl:'https://t.me/yulvim';}
+    }
+    const sections=await cmsFetch('sections').catch(()=>({}));
+    if(page==='index'){
+      txt('.contacts .section-title',sections.indexContactTitle);
+      txt('.contacts p',sections.indexContactDescription);
+      txt('.contacts .button',sections.indexContactButton);
+    }
+    if(page==='cases'){
+      txt('.cases h1.section-title',sections.casesHeading);
+      txt('.cases p.section-lead',sections.casesDescription);
+    }
+    if(page==='team'){
+      txt('.team h1.section-title',sections.teamHeading);
+      txt('.team p.section-lead',sections.teamDescription);
+      txt('.team-work h2',sections.teamProcessHeading);
+      txt('.team-work p',sections.teamProcessDescription);
+      txt('.team-work .button',sections.teamButton);
     }
     if(page==='index'){
       txt('.hero-copy',null);
@@ -187,8 +213,9 @@ async function applyCmsContent() {
       }else if(vid){
         if(video)vid.src=video;
         if(poster)vid.poster=poster;
-        vid.loop=true;vid.muted=true;
+        vid.loop=true;
         vid.autoplay=home.autoplay===true&&!reduced;
+        vid.muted=vid.autoplay;
         vid.controls=!vid.autoplay;vid.playsInline=true;
         if(vid.autoplay)vid.play().catch(()=>{vid.controls=true;});
       }
