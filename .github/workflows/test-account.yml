@@ -1,0 +1,20 @@
+name: Проверка личного кабинета
+on:
+  pull_request:
+  push:
+    branches: [main, "feat/account-demo-pages-*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: JavaScript syntax
+        run: node --check assets/account.js
+      - name: Account demo page checks
+        run: python3 tools/test_account.py
