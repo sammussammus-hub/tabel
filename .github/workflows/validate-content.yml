@@ -1,0 +1,39 @@
+name: Проверка контента ТАБЕЛЬ
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Проверить данные CMS
+        run: |
+          python -m pip install PyYAML
+          python tools/check_content.py
+      - name: Проверить JavaScript
+        run: |
+          node --check assets/app.js
+          node --check assets/brief.js
+      - name: Тесты существующего серверного обработчика
+        run: |
+          cd _server
+          python -B test_app.py
+      - name: Собрать архив предпросмотра
+        run: |
+          zip -qr tabel-preview.zip *.html assets content legal styles.css
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabel-site-preview
+          path: tabel-preview.zip
+          retention-days: 7
