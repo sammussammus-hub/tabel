@@ -92,7 +92,8 @@
       '<p class="smallprint">Введите вымышленные контактные данные, прикрепите только тестовые файлы и отметьте учебное согласие. Отправка выполняется внутри Яндекс Формы.</p>'+
       '<iframe id="tabel-yandex-order" class="yandex-form-frame" title="Учебная заявка на видеомонтаж — ТАБЕЛЬ" name="ya-form-6b15900049af47340487881e" src="'+escape(url)+'" width="100%" height="1100" frameborder="0" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
       '<p class="smallprint">Форма не видна? <a class="textlink" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Открыть анкету в новой вкладке</a></p>'+
-      '<p class="smallprint">После отправки Яндекс Форма может автоматически начать новый бриф. Если требуется, нажмите кнопку ниже.</p>'+
+      '<p class="smallprint">После отправки заявки, если игра не открылась автоматически, нажмите кнопку ниже.</p>'+
+      '<button class="button" type="button" id="openCutGame">Я отправил заявку — поймать склейку</button>'+
       '<button class="button soft yandex-restart" type="button" id="restartBrief">НАЧАТЬ НОВЫЙ БРИФ ↗</button>'+
       '</div>';
   }
@@ -105,7 +106,7 @@
     document.body.appendChild(script);
   }
 
-  function showCutGame() {
+  function showCutGame(confirmed=true) {
     if (document.getElementById('cut-game')) return;
     const panel = document.createElement('section');
     panel.id = 'cut-game';
@@ -137,7 +138,7 @@
       <p class="cut-status" role="status" aria-live="polite">Готовы к монтажу?</p>
       <button type="button" class="button" id="cut-hit">Начать игру</button>
     </div>
-    <div class="cut-actions"><button type="button" class="button soft" id="cut-close">Начать новый бриф</button></div>`;
+    <div class="cut-actions"><button type="button" class="button soft" id="cut-close">${confirmed?"Начать новый бриф":"Вернуться к заявке"}</button></div>`;
     form.before(panel);
     form.hidden=true;
     $('#count').hidden=true;
@@ -183,7 +184,9 @@
     panel.querySelector('#cut-close').onclick=()=>{
       active=false;cancelAnimationFrame(frame);document.removeEventListener('keydown',onKey);
       panel.remove();form.hidden=false;$('#count').hidden=false;$('#progress').hidden=false;
-      restartBrief(false);$('#questions').querySelector('select')?.focus();
+      if(confirmed) restartBrief(false);
+      else message.textContent='Вы вернулись к брифу. Проверьте отправку в Яндекс Форме.';
+      $('#questions').querySelector('select')?.focus();
     };
     hit.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'smooth'});
   }
@@ -223,6 +226,8 @@
     $('#next').textContent='Продолжить';
     $('#next').hidden=step===4;
     if(step===4) ensureYandexEmbed();
+    const gameButton = document.getElementById('openCutGame');
+    if(gameButton) gameButton.onclick = () => showCutGame(false);
     const restart = document.getElementById('restartBrief');
     if (restart) restart.onclick = () => restartBrief(false);
     const date=form.elements.date;
@@ -255,6 +260,7 @@
     draw();
   };
   form.hidden=false;draw();
+  if (new URLSearchParams(location.search).get('play') === '1') showCutGame(false);
   if (justSubmitted) {
     message.textContent = 'Форма отправлена. Предыдущий бриф очищен — можно заполнить новый.';
     showCutGame();
