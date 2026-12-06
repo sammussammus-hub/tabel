@@ -104,6 +104,90 @@
     script.async = true;
     document.body.appendChild(script);
   }
+
+  function showCutGame() {
+    if (document.getElementById('cut-game')) return;
+    const panel = document.createElement('section');
+    panel.id = 'cut-game';
+    panel.setAttribute('aria-labelledby','cut-title');
+    panel.innerHTML = `<style>
+      #cut-game{margin:24px 0;padding:24px;border:1px solid var(--line);background:var(--surface);min-width:0}
+      #cut-game h2{font:700 clamp(30px,5vw,48px)/1.1 'Oswald',sans-serif;text-transform:uppercase;margin:10px 0}
+      #cut-game .cut-deck{background:#24232e;color:#fff;padding:16px;margin:20px 0;overflow:hidden}
+      #cut-game .cut-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:12px monospace}
+      #cut-game .cut-track{position:relative;height:66px;margin:22px 0 12px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#ffffff22 calc(10% - 1px),#ffffff22 10%)}
+      #cut-game .cut-clips{position:absolute;inset:18px 0 5px;display:flex}
+      #cut-game .cut-clips span{background:#65569a;border:1px solid #a69acb;display:flex;align-items:center;padding:4px;font:10px monospace;overflow:hidden;white-space:nowrap}
+      #cut-game .cut-target{position:absolute;top:8px;bottom:0;width:8%;background:#5DD88833;transform:translateX(-50%);border-inline:1px dashed #5DD888}
+      #cut-game .cut-cursor{position:absolute;top:0;bottom:0;width:2px;background:#5DD888;z-index:2;left:0}
+      #cut-game .cut-cursor:before{content:'';position:absolute;top:0;left:-5px;width:12px;height:10px;background:#5DD888;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%)}
+      #cut-game .cut-actions{display:flex;flex-wrap:wrap;gap:10px}
+      #cut-game .cut-status{min-height:3em;margin:10px 0;color:#5DD888;font-weight:700}
+      #cut-game .cut-ruler{display:flex;justify-content:space-between;font:10px monospace;color:#c9c4d6}
+      @media(max-width:600px){#cut-game{padding:14px}#cut-game .cut-deck{padding:12px}}
+    </style>
+    <p class="eyebrow">BONUS / CUT CHALLENGE</p>
+    <h2 id="cut-title">Поймайте склейку</h2>
+    <p>Пока вы ждете ответ попробуйте себя в роли монтажера - поймайте склейку</p>
+    <p>Нажмите «Склейка» или пробел, когда зелёный курсор совпадёт с границей двух клипов. Всего пять попыток.</p>
+    <div class="cut-deck">
+      <div class="cut-meta"><span>SEQ_001 / V1</span><span id="cut-round">0 / 5</span><span id="cut-score">0 / 500</span></div>
+      <div class="cut-track" aria-hidden="true"><div class="cut-clips"><span id="cut-a" style="width:50%">CLIP_01</span><span style="flex:1">CLIP_02</span></div><div class="cut-target" style="left:50%"></div><div class="cut-cursor"></div></div>
+      <div class="cut-ruler"><span>00:00</span><span>00:01</span><span>00:02</span><span>00:03</span></div>
+      <p class="cut-status" role="status" aria-live="polite">Готовы к монтажу?</p>
+      <button type="button" class="button" id="cut-hit">Начать игру</button>
+    </div>
+    <div class="cut-actions"><button type="button" class="button soft" id="cut-close">Начать новый бриф</button></div>`;
+    form.before(panel);
+    form.hidden=true;
+    $('#count').hidden=true;
+    $('#progress').hidden=true;
+    const hit=panel.querySelector('#cut-hit'), status=panel.querySelector('.cut-status'), cursor=panel.querySelector('.cut-cursor');
+    let round=0,score=0,active=false,frame=0,start=0,target=50,duration=3000;
+    function finish(points,label) {
+      if(!active)return;
+      active=false;cancelAnimationFrame(frame);score+=points;
+      panel.querySelector('#cut-score').textContent=score+' / 500';
+      status.textContent=label+' · +'+points+' баллов';
+      if(round===5){status.textContent+=' · Итог: '+score+'/500. '+(score>=400?'Мастер монтажа!':score>=200?'Отличное начало!':'Каждая склейка — опыт.');hit.textContent='Играть снова';}
+      else hit.textContent='Следующая попытка';
+    }
+    function tick(now){
+      if(!active)return;
+      const pos=Math.min(100,(now-start)/duration*100);
+      cursor.style.left=pos+'%';
+      if(pos>=100)finish(0,'MISSED CUT — промах');
+      else frame=requestAnimationFrame(tick);
+    }
+    function play(){
+      if(active){
+        const pos=Math.min(100,(performance.now()-start)/duration*100);
+        const error=Math.abs(pos-target);
+        finish(error<=2?100:error<=5?60:0,error<=2?'PERFECT CUT — идеально':error<=5?'GOOD CUT — хорошая склейка':'MISSED CUT — промах');
+        return;
+      }
+      if(round===5){round=0;score=0;panel.querySelector('#cut-score').textContent='0 / 500';}
+      round++;target=30+Math.random()*40;duration=3400-(round-1)*350;
+      panel.querySelector('#cut-a').style.width=target+'%';
+      panel.querySelector('.cut-target').style.left=target+'%';
+      panel.querySelector('#cut-round').textContent=round+' / 5';
+      cursor.style.left='0%';status.textContent='Ловите момент!';hit.textContent='Склейка';
+      active=true;start=performance.now();frame=requestAnimationFrame(tick);
+    }
+    hit.onclick=play;
+    const onKey=event=>{
+      if(event.code!=='Space'||event.repeat||!active||event.target===hit||/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(event.target.tagName)||event.target.isContentEditable)return;
+      event.preventDefault();play();
+    };
+    document.addEventListener('keydown',onKey);
+    panel.querySelector('#cut-close').onclick=()=>{
+      active=false;cancelAnimationFrame(frame);document.removeEventListener('keydown',onKey);
+      panel.remove();form.hidden=false;$('#count').hidden=false;$('#progress').hidden=false;
+      restartBrief(false);$('#questions').querySelector('select')?.focus();
+    };
+    hit.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+
   function restartBrief(submitted=false) {
     for (const key of Object.keys(d)) delete d[key];
     d.materials = [];
@@ -122,6 +206,7 @@
         event.source !== iframe?.contentWindow ||
         event.data?.type !== 'tabel:yandex-form-submitted') return;
     restartBrief(true);
+    showCutGame();
   });
   function draw() {
     const stages = [
@@ -172,5 +257,6 @@
   form.hidden=false;draw();
   if (justSubmitted) {
     message.textContent = 'Форма отправлена. Предыдущий бриф очищен — можно заполнить новый.';
+    showCutGame();
   }
 })();
