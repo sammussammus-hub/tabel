@@ -76,7 +76,7 @@
         return;
       }
       if(round===5){round=0;score=0;panel.querySelector('#cut-reward').hidden=true;panel.querySelector('#cut-copy-status').textContent='';panel.querySelector('#cut-score').textContent='0 / 500';}
-      round++;target=30+Math.random()*40;duration=3400-(round-1)*350;
+      round++;target=30+Math.random()*40;duration=(3400-(round-1)*350)/1.15;
       panel.querySelector('#cut-a').style.width=target+'%';
       panel.querySelector('.cut-target').style.left=target+'%';
       panel.querySelector('#cut-round').textContent=round+' / 5';
