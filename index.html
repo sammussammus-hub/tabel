@@ -32,6 +32,7 @@
       #cut-game .cut-target{position:absolute;top:8px;bottom:0;width:8%;background:#5DD88833;transform:translateX(-50%);border-inline:1px dashed #5DD888}
       #cut-game .cut-cursor{position:absolute;top:0;bottom:0;width:2px;background:#5DD888;z-index:2;left:0}
       #cut-game .cut-cursor:before{content:'';position:absolute;top:0;left:-5px;width:12px;height:10px;background:#5DD888;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%)}
+      #cut-game #cut-reward[hidden]{display:none!important}
       #cut-game .cut-actions{display:flex;flex-wrap:wrap;gap:10px}
       #cut-game .cut-status{min-height:3em;margin:10px 0;color:#5DD888;font-weight:700}
       #cut-game .cut-ruler{display:flex;justify-content:space-between;font:10px monospace;color:#c9c4d6}
@@ -57,7 +58,7 @@
       active=false;cancelAnimationFrame(frame);score+=points;
       panel.querySelector('#cut-score').textContent=score+' / 500';
       status.textContent=label+' · +'+points+' баллов';
-      if(round===5){status.textContent+=' · Итог: '+score+'/500. '+(score>=400?'Мастер монтажа!':score>=200?'Отличное начало!':'Каждая склейка — опыт.');hit.textContent='Играть снова';panel.querySelector('#cut-reward').hidden=false;try{localStorage.setItem('tabel.cutPromo','CUT10')}catch{}}
+      if(round===5){status.textContent+=' · Итог: '+score+'/500. '+(score>=400?'Мастер монтажа!':score>=200?'Отличное начало!':'Каждая склейка — опыт.');hit.textContent='Играть снова';panel.querySelector('#cut-reward').hidden=false;}
       else hit.textContent='Следующая попытка';
     }
     function tick(now){
@@ -74,7 +75,7 @@
         finish(error<=2?100:error<=5?60:0,error<=2?'PERFECT CUT — идеально':error<=5?'GOOD CUT — хорошая склейка':'MISSED CUT — промах');
         return;
       }
-      if(round===5){round=0;score=0;panel.querySelector('#cut-score').textContent='0 / 500';}
+      if(round===5){round=0;score=0;panel.querySelector('#cut-reward').hidden=true;panel.querySelector('#cut-copy-status').textContent='';panel.querySelector('#cut-score').textContent='0 / 500';}
       round++;target=30+Math.random()*40;duration=3400-(round-1)*350;
       panel.querySelector('#cut-a').style.width=target+'%';
       panel.querySelector('.cut-target').style.left=target+'%';
@@ -89,7 +90,7 @@
     };
     document.addEventListener('keydown',onKey);
     panel.querySelector('#cut-copy').onclick=async()=>{try{await navigator.clipboard.writeText('CUT10');panel.querySelector('#cut-copy-status').textContent='Промокод скопирован.';}catch{panel.querySelector('#cut-copy-status').textContent='Скопируйте код CUT10 вручную.';}};
-    try{if(localStorage.getItem('tabel.cutPromo')==='CUT10')panel.querySelector('#cut-reward').hidden=false;}catch{}
+
   }
 
 
