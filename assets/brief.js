@@ -42,7 +42,11 @@
   const summaryRows=()=>[['Тип видео',d.type],['Хронометраж',d.duration],['Формат',d.format],['Назначение',d.purpose],['Материалы',d.materials.join(', ')],['Объём',d.volume],['Желаемая дата',d.date||'По согласованию'],['Графика',d.graphics?'Да':'Нет'],['ИИ-сцены',d.ai?'Да':'Нет'],['Срочный монтаж',d.urgent?'Да':'Нет']];
   function cost() {
     if (![d.type,d.duration,d.volume].every(Boolean)) return null;
-    const hours=[3,3,4,2,2][options.type.indexOf(d.type)]+[0,2,5][options.duration.indexOf(d.duration)]+[0,2,4][options.volume.indexOf(d.volume)]+(d.graphics?2:0)+(d.ai?2:0);
+    const typeIndex=options.type.indexOf(d.type);
+    const durationIndex=options.duration.indexOf(d.duration);
+    const volumeIndex=options.volume.indexOf(d.volume);
+    if ([typeIndex,durationIndex,volumeIndex].some(index=>index<0)) return null;
+    const hours=[3,3,4,2,2][typeIndex]+[0,2,5][durationIndex]+[0,2,4][volumeIndex]+(d.graphics?2:0)+(d.ai?2:0);
     return hours*1500*(d.urgent?1.25:1);
   }
   function priceBox() {
@@ -52,7 +56,7 @@
     const url = new URL(YANDEX_FORM_URL);
     url.searchParams.set('iframe', '1');
     // Идентификаторы должны совпадать с настройками двух скрытых вопросов в Яндекс Форме.
-    url.searchParams.set('brief_summary', summaryRows().map(([key,value])=>key+': '+value).join('\n'));
+    url.searchParams.set('brief_summary', summaryRows().map(([key,value])=>key+': '+value).join(' | '));
     url.searchParams.set('estimate_rub', String(cost() ?? 0));
     return url.toString();
   }
