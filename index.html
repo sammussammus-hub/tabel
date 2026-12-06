@@ -16,13 +16,21 @@
 @keyframes tk-left{0%{transform:translateX(-180%);visibility:hidden}1%{visibility:visible}58%{transform:translateX(.15em);animation-timing-function:steps(1,end)}72%{transform:translateX(.15em);animation-timing-function:steps(1,end)}73%,100%{transform:translateX(0)}}
 @keyframes tk-right{0%{transform:translateX(180%);visibility:hidden}1%{visibility:visible}58%{transform:translateX(-.15em);animation-timing-function:steps(1,end)}72%{transform:translateX(-.15em);animation-timing-function:steps(1,end)}73%,100%{transform:translateX(0)}}
 @keyframes tk-playhead{0%,78%{opacity:1}100%{opacity:0}}
+/* Equal spacing around the homepage game: 48px desktop, 32px mobile. */
+body[data-page="index"] #home{padding-bottom:48px}
+body[data-page="index"] #challenge{padding:0 0 48px}
+body[data-page="index"] #services{padding-top:0}
+@media(max-width:700px){
+body[data-page="index"] #home{padding-bottom:32px}
+body[data-page="index"] #challenge{padding-bottom:32px}
+}
 </style></head><body data-page="index"><a class="skip" href="#main">К содержанию</a><header class="masthead"><div class="container"><a href="index.html" class="brand" aria-label="ТАБЕЛЬ — главная">ТАБЕЛЬ<small>ВИДЕОПРОДАКШЕН / ТБ—2026</small></a><button type="button" class="menubtn" id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">☰</button><nav class="nav" id="mainNav" aria-label="Основное меню"><a href="index.html">Главная</a><a href="cases.html">Кейсы</a><a href="brief.html">Бриф</a><a href="team.html">Команда</a><a href="index.html#contacts">Контакты</a><a href="account.html">Личный кабинет</a><a class="nav-cta" href="brief.html">Оставить заявку</a></nav></div></header><main id="main"><section id="home" class="hero"><div class="container"><div class="section-top"><span class="eyebrow">01 / MOTION STUDIO · SHOWREEL 00:10</span><span class="mono muted">ПРЕЗЕНТАЦИИ / СОБЫТИЯ / КОНТЕНТ</span></div><div class="hero-intro"><h1 class="display tabel-kinetic"><span class="tk-top"><span class="tk-stories">ВАШИ ИСТОРИИ.</span></span><span class="accent tk-edit"><span class="tk-word tk-left">НАШ</span> <span class="tk-word tk-right">МОНТАЖ.</span></span></h1><p class="hero-copy">Монтируем презентации и отчёты, видео с мероприятий, Reels и большие выпуски. Дополняем материал графикой и ИИ-сценами, когда это нужно.</p></div><div class="video-shell"><video preload="metadata" playsinline controls aria-label="Демонстрационный 3D-ролик студии ТАБЕЛЬ" poster="assets/media/showreel.webp"><source src="assets/media/showreel.mp4" type="video/mp4">Ваш браузер не поддерживает встроенное видео.</video><span class="video-label">ДЕМО / 16:9 / 00:10</span></div><div class="videohint">Демонстрационный шоурил студии. Музыка включается при воспроизведении.</div><div class="film-captions"><span class="mono">01 — ПРЕЗЕНТАЦИИ</span><span class="mono">02 — МЕРОПРИЯТИЯ</span><span class="mono">03 — REELS / ВЫПУСКИ</span></div><div class="hero-actions"><a class="button" href="brief.html">Обсудить проект</a><a class="textlink" href="cases.html">Смотреть кейсы</a><span class="mono muted">МОНТАЖ → ИСТОРИЯ → ГОТОВОЕ ВИДЕО</span></div></div></section><section class="section" id="challenge"><div class="container" id="cut-game-mount"></div></section><script>  function showCutGame() {
     if (document.getElementById('cut-game')) return;
     const panel = document.createElement('section');
     panel.id = 'cut-game';
     panel.setAttribute('aria-labelledby','cut-title');
     panel.innerHTML = `<style>
-      #cut-game{margin:24px 0;padding:24px;border:1px solid var(--line);background:var(--surface);min-width:0}
+      #cut-game{margin:0;padding:24px;border:1px solid var(--line);background:var(--surface);min-width:0}
       #cut-game h2{font:700 clamp(30px,5vw,48px)/1.1 'Oswald',sans-serif;text-transform:uppercase;margin:10px 0}
       #cut-game .cut-deck{background:#24232e;color:#fff;padding:16px;margin:20px 0;overflow:hidden}
       #cut-game .cut-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:12px monospace}
