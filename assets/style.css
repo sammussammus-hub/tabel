@@ -229,3 +229,23 @@
 .display,.section-title,.brand{font-weight:700}.reveal{opacity:1;transform:none}.skip{position:absolute;left:8px;top:-80px;background:white;padding:10px;z-index:90}.skip:focus{top:0}.service .textlink{display:inline-block;margin-top:18px}.steps li{padding:.5rem}.case-card:first-child .case-thumb{aspect-ratio:16/9}.case-card .eyebrow{display:block;margin-bottom:8px}.case-card a:hover h3{text-decoration:underline}.case-card{align-self:start}.section h1{overflow-wrap:break-word}.detail-copy{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:2rem 0}.detail-copy h2,.brief-side h2{font:700 2rem Oswald,sans-serif}.detail-copy p,dd{line-height:1.55}.brief-side strong{font:700 2rem Oswald,sans-serif}fieldset{border:0;padding:0;margin:0 0 1.5rem;min-width:0}legend{font:700 1.55rem Oswald,sans-serif;margin:1.1rem 0 .7rem}.option{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--line);margin:.4rem 0;cursor:pointer}.option:has(:checked){background:var(--lav);border-color:var(--accent)}input{accent-color:var(--accent)}progress{width:100%;accent-color:var(--accent)}dl{margin:1rem 0 2rem}dt{font-weight:600;margin-top:.7rem}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}.consent{display:flex;gap:.7rem;margin:1.2rem 0;align-items:baseline}.fields textarea{min-height:110px}.field:has(textarea){grid-column:1/-1}.field,.request-grid>*{min-width:0}summary{cursor:pointer}#message{font-weight:600}.case-grid .case-card:first-child{grid-row:auto}.case-grid{grid-template-columns:repeat(3,1fr)}.case-grid .case-card:first-child{grid-column:auto}.nav a[aria-current=page]{text-decoration:underline;text-underline-offset:4px}.foot a:focus-visible{outline-color:white}@media(max-width:700px){.case-grid,.detail-copy{grid-template-columns:1fr}}
 .team-num{opacity:.64}.receipt-id{overflow-wrap:anywhere}
 .legal-links{display:grid;gap:.55rem;font-size:.9rem}.legal-links a{text-decoration:underline;text-underline-offset:3px}.team-work{padding-top:2rem}.team-work p{max-width:65ch;line-height:1.55}.mode-note{line-height:1.5;border-left:3px solid var(--accent);padding-left:1rem}.brief .fields{margin:1rem 0}.brief .field{margin:.5rem 0}.brief .field :is(input,textarea,select){background:var(--surface)}.brief [readonly]{color:var(--text2)}.brief .consent a{text-decoration:underline}.brief .consent{background:var(--surface);padding:1rem}.brief :disabled{cursor:default}.legal-page{max-width:850px;padding:2rem 0 4rem}.legal-page p,.legal-page li{line-height:1.6}.legal-page a{text-decoration:underline}.brief [hidden]{display:none}
+
+
+/* Учебная заявка: расчёт внутри ТАБЕЛЬ + встроенная Яндекс Форма. */
+.yandex-transfer{background:var(--surface);border:1px solid var(--line);padding:24px;margin:22px 0 28px}
+.yandex-transfer h3,.yandex-form-shell h3{font:700 clamp(25px,3vw,34px)/1.2 'Oswald',sans-serif;text-transform:uppercase;margin:8px 0 16px}
+.yandex-transfer dl{display:grid;grid-template-columns:minmax(115px, 1fr) minmax(0, 1.4fr);gap:10px 24px;margin:17px 0}
+.yandex-transfer dt{margin:0;color:var(--text2);font-size:13px;font-weight:600}
+.yandex-transfer dd{margin:0;min-width:0;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
+.yandex-transfer .yandex-total{padding-top:17px;margin-top:20px;border-top:1px solid var(--line);font-size:18px}
+.yandex-transfer .yandex-total strong{display:inline-block;font:700 29px 'Oswald',sans-serif}
+.yandex-form-shell{padding:22px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.yandex-form-shell .smallprint{line-height:1.55}
+.yandex-form-frame{display:block;width:100%;height:1100px;min-height:780px;border:0;background:#fff;margin:16px 0}
+.yandex-form-shell .textlink{display:inline-block;overflow-wrap:anywhere}
+@media (max-width:640px){
+ .yandex-transfer,.yandex-form-shell{padding:14px}
+ .yandex-transfer dl{grid-template-columns:1fr;gap:3px}
+ .yandex-transfer dd{margin-bottom:13px}
+ .yandex-form-frame{height:1250px}
+}
