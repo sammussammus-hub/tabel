@@ -6,6 +6,23 @@
   // Учебный сценарий с передачей расчёта в опубликованную Яндекс Форму.
   // Сайт не принимает и не сохраняет контактные данные: их вводят в iframe Яндекса.
   const YANDEX_FORM_URL = 'https://forms.yandex.ru/u/6b15900049af47340487881e';
+  // В настройках Яндекс Формы → «Тексты и логика отправки» → «Перенаправлять на сайт»
+  // нужно указать: https://sammussammus-hub.github.io/tabel/brief.html?submitted=1
+  // Только этот переход после успешной отправки очищает бриф автоматически.
+  const justSubmitted = new URLSearchParams(location.search).get('submitted') === '1';
+  if (justSubmitted) {
+    try { sessionStorage.removeItem('tabel.parameters.v2'); } catch {}
+    if (window.parent !== window) {
+      // Страница открылась внутри iframe после отправки Яндекс Формы.
+      // Сообщаем родительской странице об успешном завершении без доступа к Яндексу.
+      window.parent.postMessage({type:'tabel:yandex-form-submitted'}, location.origin);
+      $('#mode').textContent = 'Учебная заявка отправлена.';
+      message.innerHTML = 'Вернитесь к новому брифу на сайте. <a class="textlink" href="brief.html" target="_top">Начать новый бриф</a>';
+      return;
+    }
+    // Если Яндекс открыл переход в основной вкладке, также показываем новый чистый бриф.
+    history.replaceState(null,'','brief.html');
+  }
   $('#mode').textContent =
     'Учебный режим. Рассчитайте предварительную стоимость, затем заполните встроенную Яндекс Форму. Используйте только вымышленные контакты и тестовые материалы.';
   let options;
@@ -23,7 +40,7 @@
   const d = Object.fromEntries(fields.filter(k=>Object.hasOwn(draft,k)).map(k=>[k,draft[k]]));
   if (!Array.isArray(d.materials)) d.materials=[];
   const suggested = {presentation:options.type[0],event:options.type[2],creator:options.type[3]}[params.get('type')];
-  let step = suggested ? 0 : Math.min(4,Math.max(0,Number(draft.step)||0));
+  let step = justSubmitted ? 0 : suggested ? 0 : Math.min(4,Math.max(0,Number(draft.step)||0));
   if (suggested) {
     d.type=suggested;
     history.replaceState(null,'','brief.html');
@@ -75,7 +92,8 @@
       '<p class="smallprint">Введите вымышленные контактные данные, прикрепите только тестовые файлы и отметьте учебное согласие. Отправка выполняется внутри Яндекс Формы.</p>'+
       '<iframe id="tabel-yandex-order" class="yandex-form-frame" title="Учебная заявка на видеомонтаж — ТАБЕЛЬ" name="ya-form-6b15900049af47340487881e" src="'+escape(url)+'" width="100%" height="1100" frameborder="0" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
       '<p class="smallprint">Форма не видна? <a class="textlink" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Открыть анкету в новой вкладке</a></p>'+
-      '<p class="smallprint">При возврате на предыдущие шаги данные, введённые внутри Яндекс Формы, могут не сохраниться.</p>'+
+      '<p class="smallprint">После отправки Яндекс Форма может автоматически начать новый бриф. Если требуется, нажмите кнопку ниже.</p>'+
+      '<button class="button soft yandex-restart" type="button" id="restartBrief">НАЧАТЬ НОВЫЙ БРИФ ↗</button>'+
       '</div>';
   }
   function ensureYandexEmbed() {
@@ -86,6 +104,25 @@
     script.async = true;
     document.body.appendChild(script);
   }
+  function restartBrief(submitted=false) {
+    for (const key of Object.keys(d)) delete d[key];
+    d.materials = [];
+    step = 0;
+    try { sessionStorage.removeItem('tabel.parameters.v2'); } catch {}
+    message.textContent = submitted
+      ? 'Форма отправлена. Предыдущий расчёт очищен — можно заполнить новую заявку.'
+      : 'Новый бриф готов. Все предыдущие параметры сброшены.';
+    draw();
+    // Новый бриф появляется вместо прежней формы, без нажатия «Назад».
+    document.querySelector('.brief')?.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  window.addEventListener('message', event => {
+    const iframe = document.getElementById('tabel-yandex-order');
+    if (event.origin !== location.origin ||
+        event.source !== iframe?.contentWindow ||
+        event.data?.type !== 'tabel:yandex-form-submitted') return;
+    restartBrief(true);
+  });
   function draw() {
     const stages = [
       ()=>select('type','Тип видео *'),
@@ -101,6 +138,8 @@
     $('#next').textContent='Продолжить';
     $('#next').hidden=step===4;
     if(step===4) ensureYandexEmbed();
+    const restart = document.getElementById('restartBrief');
+    if (restart) restart.onclick = () => restartBrief(false);
     const date=form.elements.date;
     if(date)date.min=new Date().toLocaleDateString('sv-SE');
     priceBox();remember();
@@ -131,4 +170,7 @@
     draw();
   };
   form.hidden=false;draw();
+  if (justSubmitted) {
+    message.textContent = 'Форма отправлена. Предыдущий бриф очищен — можно заполнить новый.';
+  }
 })();
