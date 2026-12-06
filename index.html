@@ -16,14 +16,18 @@
 @keyframes tk-left{0%{transform:translateX(-180%);visibility:hidden}1%{visibility:visible}58%{transform:translateX(.15em);animation-timing-function:steps(1,end)}72%{transform:translateX(.15em);animation-timing-function:steps(1,end)}73%,100%{transform:translateX(0)}}
 @keyframes tk-right{0%{transform:translateX(180%);visibility:hidden}1%{visibility:visible}58%{transform:translateX(-.15em);animation-timing-function:steps(1,end)}72%{transform:translateX(-.15em);animation-timing-function:steps(1,end)}73%,100%{transform:translateX(0)}}
 @keyframes tk-playhead{0%,78%{opacity:1}100%{opacity:0}}
-/* Equal spacing around the homepage game: 48px desktop, 32px mobile. */
-body[data-page="index"] #home{padding-bottom:48px}
-body[data-page="index"] #challenge{padding:0 0 48px}
-body[data-page="index"] #services{padding-top:0}
-@media(max-width:700px){
-body[data-page="index"] #home{padding-bottom:32px}
-body[data-page="index"] #challenge{padding-bottom:32px}
-}
+/* Homepage: one consistent vertical rhythm, no additive section gaps. */
+body[data-page="index"] #main{--home-gap:40px;display:flex;flex-direction:column;gap:0}
+body[data-page="index"] #main > section{padding:calc(var(--home-gap)/2) 0!important;margin:0!important;min-height:0}
+body[data-page="index"] #main > section > .container{margin-block:0!important;margin-inline:auto;min-height:0}
+body[data-page="index"] #main > #home{padding-top:var(--home-gap)!important}
+body[data-page="index"] #main > #contacts{padding-bottom:var(--home-gap)!important}
+body[data-page="index"] #cut-game{margin:0!important}
+body[data-page="index"] #main > section > .container > :first-child{margin-top:0}
+body[data-page="index"] #main > section > .container > :last-child{margin-bottom:0}
+body[data-page="index"] #main > section .section-head > div > :first-child{margin-top:0}
+body[data-page="index"] #main > section .section-head > div > :last-child{margin-bottom:0}
+@media(max-width:700px){body[data-page="index"] #main{--home-gap:24px}}
 </style></head><body data-page="index"><a class="skip" href="#main">К содержанию</a><header class="masthead"><div class="container"><a href="index.html" class="brand" aria-label="ТАБЕЛЬ — главная">ТАБЕЛЬ<small>ВИДЕОПРОДАКШЕН / ТБ—2026</small></a><button type="button" class="menubtn" id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">☰</button><nav class="nav" id="mainNav" aria-label="Основное меню"><a href="index.html">Главная</a><a href="cases.html">Кейсы</a><a href="brief.html">Бриф</a><a href="team.html">Команда</a><a href="index.html#contacts">Контакты</a><a href="account.html">Личный кабинет</a><a class="nav-cta" href="brief.html">Оставить заявку</a></nav></div></header><main id="main"><section id="home" class="hero"><div class="container"><div class="section-top"><span class="eyebrow">01 / MOTION STUDIO · SHOWREEL 00:10</span><span class="mono muted">ПРЕЗЕНТАЦИИ / СОБЫТИЯ / КОНТЕНТ</span></div><div class="hero-intro"><h1 class="display tabel-kinetic"><span class="tk-top"><span class="tk-stories">ВАШИ ИСТОРИИ.</span></span><span class="accent tk-edit"><span class="tk-word tk-left">НАШ</span> <span class="tk-word tk-right">МОНТАЖ.</span></span></h1><p class="hero-copy">Монтируем презентации и отчёты, видео с мероприятий, Reels и большие выпуски. Дополняем материал графикой и ИИ-сценами, когда это нужно.</p></div><div class="video-shell"><video preload="metadata" playsinline controls aria-label="Демонстрационный 3D-ролик студии ТАБЕЛЬ" poster="assets/media/showreel.webp"><source src="assets/media/showreel.mp4" type="video/mp4">Ваш браузер не поддерживает встроенное видео.</video><span class="video-label">ДЕМО / 16:9 / 00:10</span></div><div class="videohint">Демонстрационный шоурил студии. Музыка включается при воспроизведении.</div><div class="film-captions"><span class="mono">01 — ПРЕЗЕНТАЦИИ</span><span class="mono">02 — МЕРОПРИЯТИЯ</span><span class="mono">03 — REELS / ВЫПУСКИ</span></div><div class="hero-actions"><a class="button" href="brief.html">Обсудить проект</a><a class="textlink" href="cases.html">Смотреть кейсы</a><span class="mono muted">МОНТАЖ → ИСТОРИЯ → ГОТОВОЕ ВИДЕО</span></div></div></section><section class="section" id="challenge"><div class="container" id="cut-game-mount"></div></section><script>  function showCutGame() {
     if (document.getElementById('cut-game')) return;
     const panel = document.createElement('section');
