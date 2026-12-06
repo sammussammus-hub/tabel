@@ -59,17 +59,19 @@
   }
   const summaryRows=()=>[['Тип видео',d.type],['Хронометраж',d.duration],['Формат',d.format],['Назначение',d.purpose],['Материалы',d.materials.join(', ')],['Объём',d.volume],['Желаемая дата',d.date||'По согласованию'],['Графика',d.graphics?'Да':'Нет'],['ИИ-сцены',d.ai?'Да':'Нет'],['Срочный монтаж',d.urgent?'Да':'Нет'],['Промокод',validPromo()?'CUT10 (−10% на первый заказ)':'Нет']];
   function validPromo(){return String(d.promo||'').trim().toUpperCase()==='CUT10';}
-  function cost() {
+  function baseCost() {
     if (![d.type,d.duration,d.volume].every(Boolean)) return null;
     const typeIndex=options.type.indexOf(d.type);
     const durationIndex=options.duration.indexOf(d.duration);
     const volumeIndex=options.volume.indexOf(d.volume);
     if ([typeIndex,durationIndex,volumeIndex].some(index=>index<0)) return null;
     const hours=[3,3,4,2,2][typeIndex]+[0,2,5][durationIndex]+[0,2,4][volumeIndex]+(d.graphics?2:0)+(d.ai?2:0);
-    return hours*1500*(d.urgent?1.25:1)*(validPromo() ? 0.9 : 1);
+    return hours*1500*(d.urgent?1.25:1);
   }
+  function cost() {const base=baseCost();return base===null?null:Math.round(base*(validPromo()?0.9:1)*100)/100;}
+  function priceBreakdown(){const base=baseCost();if(base===null)return '';return validPromo()?'<div style="font-size:14px;margin-bottom:8px">Без скидки: <s>'+price(base)+'</s><br>Скидка 10%: −'+price(Math.round((base-cost())*100)/100)+'</div><strong style="color:var(--accent)">'+price(cost())+'</strong>':'<strong>'+price(base)+'</strong>';}
   function priceBox() {
-    $('#estimate').innerHTML=cost()!=null?'<strong>'+price(cost())+'</strong>':'<p>Выберите тип, хронометраж и объём исходников.</p>';
+    $('#estimate').innerHTML=cost()!=null?priceBreakdown():'<p>Выберите тип, хронометраж и объём исходников.</p>';
   }
   function yandexFormLink() {
     const url = new URL(YANDEX_FORM_URL);
@@ -85,7 +87,7 @@
       '<p class="eyebrow">01 / РАСЧЁТ ПОДГОТОВЛЕН</p>'+
       '<h3>Проверьте параметры проекта</h3>'+
       pairs(summaryRows())+
-      '<p class="yandex-total">Предварительная стоимость: <strong>'+price(cost() ?? 0)+'</strong></p>'+
+      '<div class="yandex-total">Итоговая предварительная стоимость: '+priceBreakdown()+'</div>'+
       '<p class="smallprint">Сумма учебная и не является офертой. Параметры и стоимость передаются в форму автоматически.</p>'+
       '</div>'+
       '<div class="yandex-transfer"><label class="field">Промокод (необязательно)<input name="promo" id="promoCode" value="'+escape(d.promo||'')+'" placeholder="Введите промокод" autocomplete="off" maxlength="32"></label><button class="button soft" type="button" id="applyPromo">Применить / обновить расчёт</button><p class="smallprint" id="promoStatus" role="status">'+(validPromo()?'Скидка 10% на первый заказ учтена. Подтверждается менеджером.':d.promo?'Промокод не распознан.':'Есть промокод? Введите его до заполнения контактной формы.')+'</p></div>'+
@@ -142,7 +144,7 @@
     $('#next').hidden=step===4;
     if(step===4) ensureYandexEmbed();
     const apply = document.getElementById('applyPromo');
-    if(apply) apply.onclick=()=>{d.promo=String(d.promo||'').trim().toUpperCase();draw();};
+    if(apply) apply.onclick=()=>{d.promo=String(document.getElementById('promoCode').value||'').trim().toUpperCase();draw();};
     const restart = document.getElementById('restartBrief');
     if (restart) restart.onclick = () => restartBrief(false);
     const date=form.elements.date;
@@ -158,14 +160,14 @@
       if(el.value==='Только идея'&&el.checked)d.materials=['Только идея'];
       else if(el.checked)d.materials=d.materials.filter(v=>v!=='Только идея');
       form.querySelectorAll('[name=materials]').forEach(i=>i.checked=d.materials.includes(i.value));
-    } else d[el.name]=el.type==='checkbox'?el.checked:el.value;
-    remember();if(el.name!=='promo')priceBox();else {const note=document.getElementById('promoStatus');if(note)note.textContent='Нажмите «Применить» перед заполнением контактной формы. Контактная форма будет перезагружена.';}
+    } else if(el.name==='promo'){const note=document.getElementById('promoStatus');if(note)note.textContent='Нажмите «Применить» перед заполнением контактной формы. Контактная форма будет перезагружена.';return;} else d[el.name]=el.type==='checkbox'?el.checked:el.value;
+    remember();priceBox();
   };
   $('#back').onclick=()=>{if(step>0){step--;message.textContent='';draw();}};
   form.onsubmit=event=>{
     event.preventDefault();
     // Последний шаг отправляется самой Яндекс Формой внутри iframe.
-    if(step===4)return;
+    if(step===4){document.getElementById('applyPromo')?.click();return;}
     if(step===2&&!d.materials.length){
       message.textContent='Выберите хотя бы один вариант материалов.';
       return;
