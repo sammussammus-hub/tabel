@@ -50,6 +50,7 @@ for(const [engine,browserType] of engines) {
     await setMarker(page,'cases-'+engine);
     await preserve(page,'cases-'+engine,()=>page.locator('.filter[data-filter="event"]').tap());
     await preserve(page,'cases-'+engine,()=>page.locator('.filter[data-filter="creator"]').tap());
+    await preserve(page,'cases-'+engine,()=>page.locator('#menuToggle').tap());
     await preserve(page,'cases-'+engine,()=>page.locator('header a[href="cases.html"]').tap());
     check(errors.length===0,engine+' case JS errors '+errors.join('; '));
     await page.goto(base+'/brief.html?promo=CUT10',{waitUntil:'domcontentloaded'});
