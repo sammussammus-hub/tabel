@@ -36,6 +36,17 @@ try {
     check(layout.docWidth<=layout.clientWidth+1, 'Horizontal overflow at '+width+': '+JSON.stringify(layout));
     const nav = await page.locator('header .nav').textContent();
     check(!/\bБриф\b/i.test(nav), 'Old navigation item on homepage');
+    const links=page.locator('.services .service .service-cta');
+    check(await links.count()===3, 'Expected exactly 3 service case links');
+    const correctLinks=await links.evaluateAll(items=>items.every((item,i)=>
+      item.textContent.includes('Смотреть кейс') &&
+      item.querySelector('.service-cta-icon')?.getAttribute('aria-hidden')==='true' &&
+      ['presentation','event','creator'][i]===new URL(item.href).searchParams.get('category') &&
+      getComputedStyle(item).borderBottomWidth==='0px' &&
+      item.getBoundingClientRect().height>=44 &&
+      item.querySelector('.service-cta-icon').getBoundingClientRect().width>=44
+    ));
+    check(correctLinks, 'Service CTAs do not match option 4 at '+width);
     if(width<=800){
       await page.locator('#menuToggle').click();
       check(await page.locator('#mainNav').isVisible(), 'Mobile menu closed at '+width);

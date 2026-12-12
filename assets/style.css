@@ -376,3 +376,55 @@ body{font-size:16px;line-height:1.55}
   .services .service { border-top: 0; }
   .services .service .textlink { border-bottom: 0; padding-bottom: 0; }
 }
+
+
+/* Service cards: minimalist branded CTA / option 04 */
+.services .service .service-cta{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  max-width:100%;
+  min-height:48px;
+  margin-top:20px;
+  padding:0;
+  border:0;
+  color:var(--accent);
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.015em;
+  line-height:1.35;
+  text-transform:uppercase;
+  text-decoration:none;
+  transition:color .2s ease;
+}
+.services .service .service-cta .service-cta-label{display:block}
+.services .service .service-cta .service-cta-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  background:var(--lav);
+  color:var(--accent);
+  font-family:'IBM Plex Sans',Arial,sans-serif;
+  font-size:27px;
+  font-weight:500;
+  line-height:1;
+  transition:background .2s ease, color .2s ease, transform .2s ease;
+}
+.services .service .service-cta:hover,
+.services .service .service-cta:focus-visible{color:var(--ink)}
+.services .service .service-cta:hover .service-cta-icon,
+.services .service .service-cta:focus-visible .service-cta-icon{
+  background:var(--green);
+  color:var(--ink);
+  transform:translate(2px,-2px);
+}
+@media (max-width:640px){
+  .services .service .service-cta{margin-top:16px;gap:12px;min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .services .service .service-cta,
+  .services .service .service-cta .service-cta-icon{transition:none}
+}
