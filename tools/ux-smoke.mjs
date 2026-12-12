@@ -36,17 +36,22 @@ try {
     check(layout.docWidth<=layout.clientWidth+1, 'Horizontal overflow at '+width+': '+JSON.stringify(layout));
     const nav = await page.locator('header .nav').textContent();
     check(!/\bБриф\b/i.test(nav), 'Old navigation item on homepage');
-    const links=page.locator('.services .service .service-cta');
-    check(await links.count()===3, 'Expected exactly 3 service case links');
-    const correctLinks=await links.evaluateAll(items=>items.every((item,i)=>
-      item.textContent.includes('Смотреть кейс') &&
-      item.querySelector('.service-cta-icon')?.getAttribute('aria-hidden')==='true' &&
-      ['presentation','event','creator'][i]===new URL(item.href).searchParams.get('category') &&
-      getComputedStyle(item).borderBottomWidth==='0px' &&
-      item.getBoundingClientRect().height>=44 &&
-      item.querySelector('.service-cta-icon').getBoundingClientRect().width>=44
-    ));
-    check(correctLinks, 'Service CTAs do not match option 4 at '+width);
+    const links=page.locator('.services .service .service-montage-cta');
+    check(await links.count()===3, 'Expected exactly 3 montage-case links');
+    const correctLinks=await links.evaluateAll(items=>items.every((item,i)=>{
+      const bounds=item.getBoundingClientRect();
+      const svg=item.querySelector('svg.service-montage-arrow');
+      return item.getAttribute('aria-label')?.includes(': ') &&
+        item.textContent.includes('Открыть кейс') &&
+        item.querySelector('.service-montage-index')?.textContent===String(i+1).padStart(2,'0') &&
+        svg?.getAttribute('aria-hidden')==='true' &&
+        ['presentation','event','creator'][i]===new URL(item.href).searchParams.get('category') &&
+        bounds.width<=document.documentElement.clientWidth &&
+        bounds.height>=56 &&
+        getComputedStyle(item).borderBottomWidth==='0px' &&
+        getComputedStyle(item).display==='grid';
+    }));
+    check(correctLinks, 'Montage CTAs failed at '+width);
     if(width<=800){
       await page.locator('#menuToggle').click();
       check(await page.locator('#mainNav').isVisible(), 'Mobile menu closed at '+width);

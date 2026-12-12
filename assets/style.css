@@ -378,53 +378,78 @@ body{font-size:16px;line-height:1.55}
 }
 
 
-/* Service cards: minimalist branded CTA / option 04 */
-.services .service .service-cta{
-  display:inline-flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:12px;
-  max-width:100%;
-  min-height:48px;
-  margin-top:20px;
-  padding:0;
+
+/* Service cards / montage clip CTA (inspired by the site's timeline) */
+.services .service .service-montage-cta{
+  display:grid;
+  grid-template-columns:64px minmax(0,1fr) 44px;
+  align-items:stretch;
+  width:100%;
+  max-width:440px;
+  min-height:60px;
+  margin-top:24px;
   border:0;
-  color:var(--accent);
-  font-size:14px;
-  font-weight:700;
-  letter-spacing:.015em;
-  line-height:1.35;
-  text-transform:uppercase;
+  background:var(--accent);
+  color:var(--white);
   text-decoration:none;
-  transition:color .2s ease;
+  text-transform:uppercase;
+  font:700 15px/1.25 'IBM Plex Sans',Arial,sans-serif;
+  letter-spacing:.015em;
+  transition:background .2s ease;
 }
-.services .service .service-cta .service-cta-label{display:block}
-.services .service .service-cta .service-cta-icon{
+.services .service .service-montage-index{
   display:grid;
   place-items:center;
-  flex:0 0 44px;
-  width:44px;
-  height:44px;
-  background:var(--lav);
-  color:var(--accent);
-  font-family:'IBM Plex Sans',Arial,sans-serif;
-  font-size:27px;
-  font-weight:500;
-  line-height:1;
-  transition:background .2s ease, color .2s ease, transform .2s ease;
-}
-.services .service .service-cta:hover,
-.services .service .service-cta:focus-visible{color:var(--ink)}
-.services .service .service-cta:hover .service-cta-icon,
-.services .service .service-cta:focus-visible .service-cta-icon{
+  height:100%;
   background:var(--green);
-  color:var(--ink);
-  transform:translate(2px,-2px);
+  color:#172d20;
+  font:500 22px/1 'IBM Plex Mono',monospace;
+  transition:background .2s ease;
+}
+.services .service .service-montage-label{
+  display:flex;
+  align-items:center;
+  min-width:0;
+  padding:12px 16px;
+  white-space:nowrap;
+}
+.services .service .service-montage-arrow{
+  display:block;
+  align-self:center;
+  width:24px;
+  height:24px;
+  color:var(--white);
+  transition:transform .2s ease;
+}
+.services .service .service-montage-cta:hover,
+.services .service .service-montage-cta:focus-visible{
+  background:var(--purple);
+  color:var(--white);
+}
+.services .service .service-montage-cta:hover .service-montage-index,
+.services .service .service-montage-cta:focus-visible .service-montage-index{
+  background:var(--aqua);
+}
+.services .service .service-montage-cta:hover .service-montage-arrow,
+.services .service .service-montage-cta:focus-visible .service-montage-arrow{
+  transform:translateX(3px);
+}
+.services .service .service-montage-cta:focus-visible{
+  outline:3px solid var(--ink);
+  outline-offset:3px;
 }
 @media (max-width:640px){
-  .services .service .service-cta{margin-top:16px;gap:12px;min-height:48px}
+  .services .service .service-montage-cta{
+    grid-template-columns:60px minmax(0,1fr) 40px;
+    min-height:56px;
+    margin-top:20px;
+    font-size:14px;
+  }
+  .services .service .service-montage-label{padding:10px 12px}
+  .services .service .service-montage-arrow{width:21px;height:21px}
 }
 @media(prefers-reduced-motion:reduce){
-  .services .service .service-cta,
-  .services .service .service-cta .service-cta-icon{transition:none}
+  .services .service .service-montage-cta,
+  .services .service .service-montage-index,
+  .services .service .service-montage-arrow{transition:none}
 }
