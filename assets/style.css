@@ -446,3 +446,74 @@ body{font-size:16px;line-height:1.55}
 /* Honor the final wizard step's hidden button, even when .button uses display:flex. */
 #wizard #next[hidden]{display:none!important}
 #contacts{scroll-margin-top:88px}
+
+
+/* Compact final application stage; Yandex form itself remains an unmodified iframe. */
+.brief.brief--final .brief-grid{grid-template-columns:minmax(0,780px);justify-content:center;gap:0}
+.brief.brief--final .brief-side{display:none}
+.brief.brief--final .section-title{font-size:clamp(38px,5.4vw,60px);margin:0 0 12px}
+.brief.brief--final{padding-block:48px}
+.brief.brief--final .mode-note{margin:0 0 18px;font-size:14px}
+.brief.brief--final #count{margin:0 0 8px;font-size:13px;color:var(--accent)}
+.brief.brief--final #progress{height:6px;margin:0 0 20px}
+.brief.brief--final #questions>h2{font:700 clamp(27px,4vw,38px)/1.15 'Oswald',sans-serif;text-transform:uppercase;margin:0 0 18px}
+.brief-checkout{display:grid;gap:12px}
+.brief-order-details,.brief-promo-details{border:1px solid var(--line);background:var(--surface);min-width:0}
+.brief-order-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:88px;padding:16px 20px;list-style:none;cursor:pointer}
+.brief-order-summary::-webkit-details-marker,.brief-promo-details>summary::-webkit-details-marker{display:none}
+.brief-order-summary::marker,.brief-promo-details>summary::marker{content:""}
+.brief-order-name{color:var(--ink);font-size:16px;font-weight:600}
+.brief-order-price{font:700 clamp(28px,4vw,36px)/1.05 'Oswald',sans-serif;color:var(--accent);white-space:nowrap}
+.brief-order-caption{grid-column:1;min-width:0;color:var(--text2);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.brief-order-more{grid-column:2;justify-self:end;align-self:start;color:var(--accent);font-size:13px;white-space:nowrap}
+.brief-order-more::after{content:"⌄";display:inline-block;margin-left:6px;font-size:17px}
+.brief-order-details[open] .brief-order-more::after{transform:rotate(180deg)}
+.brief-order-content{padding:0 20px 16px}
+.brief-order-content dl{display:grid;grid-template-columns:minmax(116px,1fr) minmax(0,1.3fr);gap:8px 16px;margin:0;padding:14px 0;border-top:1px solid var(--line)}
+.brief-order-content dt{margin:0;color:var(--text2);font-size:13px}
+.brief-order-content dd{margin:0;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.brief-order-content .smallprint{margin:4px 0 0}
+.brief-promo-details>summary{padding:14px 20px;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;list-style:none;min-height:48px}
+.brief-promo-details>summary::after{content:"+";float:right;font-size:20px;line-height:1}
+.brief-promo-details[open]>summary::after{content:"−"}
+.brief-promo-row{display:flex;align-items:end;gap:12px;padding:0 20px}
+.brief-promo-row .field{flex:1;min-width:0;margin:0}
+.brief-promo-row .field input{min-height:50px}
+.brief-promo-row .button{min-height:50px;flex-shrink:0}
+.brief-promo-details .smallprint{padding:0 20px 14px;margin:8px 0 0}
+.brief--final .yandex-form-shell{padding:16px 20px 12px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.brief--final .yandex-form-shell h3{margin:0 0 6px;font-size:clamp(25px,3vw,30px)}
+.brief--final .yandex-form-shell>.smallprint{margin:0;font-size:14px}
+.brief--final .yandex-form-frame{width:100%;margin:12px 0 0;border:0}
+.brief-form-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 0}
+.brief-form-foot .button{min-height:48px;font-size:13px}
+.brief--final .brief-buttons{margin:16px 0 0}
+/* Transparent native date input owns the entire touch area; display text is visible above it. */
+.brief-date-control{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:56px;width:100%;padding:0 16px;background:var(--surface);border:1px solid var(--line);color:var(--accent);cursor:pointer}
+.brief-date-control:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.brief-date-display{font-size:16px;line-height:1.4;color:var(--text2);pointer-events:none}
+.brief-date-control.has-value .brief-date-display{color:var(--ink);font-weight:500}
+.brief-date-icon{width:21px;height:21px;flex:0 0 21px;pointer-events:none}
+.brief-date-control input[type="date"]{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:pointer}
+@media(max-width:640px){
+ .brief.brief--final{padding-block:32px}
+ .brief.brief--final .section-title{margin-bottom:10px}
+ .brief.brief--final .mode-note{margin-bottom:12px}
+ .brief.brief--final #progress{margin-bottom:16px}
+ .brief-checkout{gap:10px}
+ .brief-order-summary{padding:12px;gap:4px 8px;min-height:82px}
+ .brief-order-price{font-size:28px}
+ .brief-order-caption{font-size:12px}
+ .brief-order-more{font-size:12px}
+ .brief-order-content{padding:0 12px 12px}
+ .brief-order-content dl{grid-template-columns:1fr;gap:4px}
+ .brief-order-content dd{margin-bottom:8px}
+ .brief-promo-details>summary{padding:12px}
+ .brief-promo-row{padding:0 12px;flex-wrap:wrap;gap:8px}
+ .brief-promo-row .field{flex-basis:100%}
+ .brief-promo-row .button{width:100%;justify-content:center}
+ .brief-promo-details .smallprint{padding:0 12px 12px}
+ .brief--final .yandex-form-shell{padding:12px}
+ .brief-form-foot{gap:8px}
+ .brief-form-foot .button{width:100%;justify-content:center}
+}

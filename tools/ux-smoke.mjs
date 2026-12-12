@@ -125,7 +125,23 @@ try {
   await page.locator('select[name="volume"]').selectOption({label:'До 30 минут'});
   await page.locator('#next').click();
   await page.locator('input[name="graphics"]').check();
+  const nativeDate=page.locator('input[name="date"]');
+  check(await page.locator('.brief-date-display').textContent()==='Выберите дату','Date hint is missing');
+  const future=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
+  await nativeDate.fill(future);
+  check((await page.locator('.brief-date-display').textContent())===future.slice(8)+'.'+future.slice(5,7)+'.'+future.slice(0,4),
+    'Selected date did not replace hint');
+  await nativeDate.fill('');
+  check((await page.locator('.brief-date-display').textContent())==='Выберите дату','Date hint did not reappear');
   await page.locator('#next').click();
+  check(await page.locator('.brief-order-details').count()===1,'Compact estimate missing');
+  check(!(await page.locator('.brief-order-details').evaluate(el=>el.open)),'Estimate should start collapsed');
+  check(await page.locator('.brief--final .brief-side').isHidden(),'Duplicate price sidebar should be hidden on final step');
+  await page.locator('.brief-order-summary').click();
+  check(await page.locator('.brief-order-details').evaluate(el=>el.open),'Estimate could not expand');
+  await page.locator('.brief-order-summary').click();
+  check(!(await page.locator('.brief-order-details').evaluate(el=>el.open)),'Estimate did not collapse');
+  await page.locator('.brief-promo-details > summary').click();
   const iframe = page.locator('#tabel-yandex-order');
   await iframe.waitFor();
   const link = new URL(await iframe.getAttribute('src'));

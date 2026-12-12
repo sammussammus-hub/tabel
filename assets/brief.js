@@ -83,22 +83,28 @@
   }
   function yandexStep() {
     const url = yandexFormLink();
-    return '<div class="yandex-transfer">'+
-      '<p class="eyebrow">01 / РАСЧЁТ ПОДГОТОВЛЕН</p>'+
-      '<h3>Проверьте параметры проекта</h3>'+
-      pairs(summaryRows())+
-      '<div class="yandex-total">Итоговая предварительная стоимость: '+priceBreakdown()+'</div>'+
-      '<p class="smallprint">Сумма учебная и не является офертой. Параметры и стоимость передаются в форму автоматически.</p>'+
-      '</div>'+
-      '<div class="yandex-transfer"><label class="field">Промокод (необязательно)<input name="promo" id="promoCode" value="'+escape(d.promo||'')+'" placeholder="Введите промокод" autocomplete="off" maxlength="32"></label><button class="button soft" type="button" id="applyPromo">Применить / обновить расчёт</button><p class="smallprint" id="promoStatus" role="status">'+(validPromo()?'Скидка 10% на первый заказ учтена. Подтверждается менеджером.':d.promo?'Промокод не распознан.':'Есть промокод? Введите его до заполнения контактной формы.')+'</p></div>'+
+    const shortSummary = [d.type, d.duration, d.volume].filter(Boolean).join(' · ');
+    return '<div class="brief-checkout">'+
+      '<details class="brief-order-details">'+
+      '<summary class="brief-order-summary"><span class="brief-order-name">Ваш расчёт</span>'+
+      '<strong class="brief-order-price">'+price(cost() ?? 0)+'</strong>'+
+      '<span class="brief-order-caption">'+escape(shortSummary)+'</span>'+
+      '<span class="brief-order-more">Все параметры заказа</span></summary>'+
+      '<div class="brief-order-content">'+pairs(summaryRows())+
+      '<p class="smallprint">Предварительная учебная стоимость, не является офертой.</p></div>'+
+      '</details>'+
+      '<details class="brief-promo-details"><summary>Есть промокод?'+(validPromo()?' · CUT10 применён':'')+'</summary>'+
+      '<div class="brief-promo-row"><label class="field">Промокод<input name="promo" id="promoCode" value="'+escape(d.promo||'')+'" placeholder="Введите промокод" autocomplete="off" maxlength="32"></label>'+
+      '<button class="button soft" type="button" id="applyPromo">Применить</button></div>'+
+      '<p class="smallprint" id="promoStatus" role="status">'+(validPromo()?'Скидка 10% учтена. Подтверждается менеджером.':d.promo?'Промокод не распознан.':'Добавьте промокод до заполнения контактной формы.')+'</p>'+
+      '</details>'+
       '<div class="yandex-form-shell">'+
-      '<p class="eyebrow">02 / ЗАПОЛНИТЕ ЗАЯВКУ</p>'+
       '<h3>Контакты и материалы</h3>'+
-      '<p class="smallprint">Введите вымышленные контактные данные, прикрепите только тестовые файлы и отметьте учебное согласие. Отправка выполняется внутри Яндекс Формы.</p>'+
+      '<p class="smallprint">Учебная заявка: используйте вымышленные контакты и тестовые файлы.</p>'+
       '<iframe id="tabel-yandex-order" class="yandex-form-frame" title="Учебная заявка на видеомонтаж — ТАБЕЛЬ" name="ya-form-6b15900049af47340487881e" src="'+escape(url)+'" width="100%" height="1100" frameborder="0" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
-      '<p class="smallprint">Форма не видна? <a class="textlink" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Открыть анкету в новой вкладке</a></p>'+
-      '<button class="button soft yandex-restart" type="button" id="restartBrief">НОВАЯ ЗАЯВКА ↗</button>'+
-      '</div>';
+      '<div class="brief-form-foot"><a class="textlink" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Открыть анкету отдельно</a>'+
+      '<button class="button soft yandex-restart" type="button" id="restartBrief">НОВАЯ ЗАЯВКА ↗</button></div>'+
+      '</div></div>';
   }
   function ensureYandexEmbed() {
     if (document.getElementById('tabel-yandex-embed-script')) return;
@@ -128,12 +134,26 @@
         event.data?.type !== 'tabel:yandex-form-submitted') return;
     restartBrief(true);
   });
+  function refreshDateDisplay() {
+    const input = form.elements.namedItem('date');
+    const display = form.querySelector('.brief-date-display');
+    if (!input || !display) return;
+    const value = input.value;
+    display.textContent = value && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? value.slice(8, 10)+'.'+value.slice(5, 7)+'.'+value.slice(0, 4)
+      : 'Выберите дату';
+    display.closest('.brief-date-control').classList.toggle('has-value', Boolean(value));
+  }
   function draw() {
+    document.querySelector('.brief')?.classList.toggle('brief--final', step === 4);
     const stages = [
       ()=>select('type','Тип видео *'),
       ()=>select('duration','Хронометраж *')+select('format','Формат кадра *')+select('purpose','Где покажут видео? *'),
       ()=>'<fieldset><legend>Какие материалы уже есть? *</legend>'+options.materials.map(v=>'<label class="option"><input type="checkbox" name="materials" value="'+escape(v)+'" '+(d.materials.includes(v)?'checked':'')+'>'+escape(v)+'</label>').join('')+'</fieldset>'+select('volume','Объём материала для просмотра *')+'<p class="smallprint">Сами файлы и ссылки на исходники можно приложить на последнем шаге в Яндекс Форме.</p>',
-      ()=>'<label class="field">Желаемая дата<input name="date" type="date" value="'+escape(d.date||'')+'"></label>'+checkbox('graphics','Монтажная графика')+checkbox('ai','ИИ-сцены')+checkbox('urgent','Срочный монтаж'),
+      ()=>'<label class="field brief-date-field">Желаемая дата монтажа<span class="brief-date-control">'+
+        '<span class="brief-date-display" aria-hidden="true">Выберите дату</span>'+
+        '<svg class="brief-date-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>'+
+        '<input name="date" type="date" aria-label="Желаемая дата монтажа" value="'+escape(d.date||'')+'"></span></label>'+checkbox('graphics','Монтажная графика')+checkbox('ai','ИИ-сцены')+checkbox('urgent','Срочный монтаж'),
       ()=>yandexStep()
     ];
     $('#questions').innerHTML='<h2>'+['Выберите направление','Параметры видео','Исходные материалы','Сроки и опции','Контакты и проверка'][step]+'</h2>'+stages[step]();
@@ -158,13 +178,15 @@
     const restart = document.getElementById('restartBrief');
     if (restart) restart.onclick = () => restartBrief(false);
     const date=form.elements.date;
-    if(date)date.min=new Date().toLocaleDateString('sv-SE');
+    if(date) date.min=new Date().toLocaleDateString('sv-SE');
+    refreshDateDisplay();
     priceBox();remember();
   }
   form.oninput=event=>{
     const el=event.target;
     message.textContent='';
     if(!el.name)return;
+    if(el.name==='date') refreshDateDisplay();
     if(el.name==='materials'){
       d.materials=Array.from(form.querySelectorAll('[name=materials]:checked'),i=>i.value);
       if(el.value==='Только идея'&&el.checked)d.materials=['Только идея'];
@@ -173,6 +195,14 @@
     } else if(el.name==='promo'){const note=document.getElementById('promoStatus');if(note)note.textContent='Нажмите «Применить» перед заполнением контактной формы. Контактная форма будет перезагружена.';return;} else d[el.name]=el.type==='checkbox'?el.checked:el.value;
     remember();priceBox();
   };
+  form.addEventListener('change', event => {
+    // Safari can dispatch 'change' for the native date picker without 'input'.
+    if (event.target.name === 'date') {
+      d.date = event.target.value;
+      refreshDateDisplay();
+      remember();
+    }
+  });
   $('#back').onclick=()=>{if(step>0){step--;message.textContent='';draw();}};
   form.onsubmit=event=>{
     event.preventDefault();
@@ -182,7 +212,7 @@
     if (step === 4) {
       const input = document.getElementById('promoCode');
       if (input && String(input.value || '').trim().toUpperCase() !== String(d.promo || '').trim().toUpperCase())
-        message.textContent = 'Для изменения стоимости нажмите «Применить / обновить расчёт».';
+        message.textContent = 'Для изменения стоимости нажмите «Применить».';
       return;
     }
     if(step===2&&!d.materials.length){

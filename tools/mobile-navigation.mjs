@@ -65,7 +65,12 @@ for(const [engine,browserType] of engines) {
     await page.locator('select[name="volume"]').selectOption({label:'До 30 минут'});
     await page.locator('#next').tap();
     await page.locator('input[name="graphics"]').check();
+    check(await page.locator('.brief-date-display').textContent()==='Выберите дату',
+      'Mobile date hint absent in '+engine);
     await page.locator('#next').tap();
+    check(await page.locator('.brief-order-details').count()===1,
+      'Compact final summary absent in '+engine);
+    await page.locator('.brief-promo-details > summary').tap();
     await page.locator('#tabel-yandex-order').waitFor();
     await setMarker(page,'brief-'+engine);
     await page.evaluate(()=>window.__yandexIframeBefore=document.getElementById('tabel-yandex-order'));
