@@ -88,7 +88,7 @@ try {
   await page.goto(base+'/brief.html?submitted=1',{waitUntil:'domcontentloaded'});
   await page.locator('#wizard:not([hidden])').waitFor();
   check((await page.locator('#count').textContent()).includes('1 из 5'),'Submit redirect reset broken');
-  for(const path of ['/cases.html','/team.html','/case.html','/success.html','/legal/privacy.html','/legal/consent.html']){
+  for(const path of ['/cases.html','/team.html','/case.html','/success.html','/account.html','/account-project.html','/account-settings.html','/legal/privacy.html','/legal/consent.html']){
     const result = await page.goto(base+path,{waitUntil:'domcontentloaded'});
     check(result?.ok(),'Route broken '+path);
   }

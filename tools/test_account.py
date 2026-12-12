@@ -23,12 +23,16 @@ for path,view in PAGES.items():
         target=href.split("#",1)[0].split("?",1)[0]
         if target and not (ROOT/target).is_file():
             errors.append(path+": missing "+target)
+# Main navigation is intentionally simplified; account demo remains available via direct URL.
 for path in ("index.html","cases.html","case.html","brief.html","team.html","success.html"):
-    if 'href="account.html"' not in (ROOT/path).read_text(encoding="utf-8"):
-        errors.append(path+": account navigation missing")
+    html=(ROOT/path).read_text(encoding="utf-8")
+    if '<a href="brief.html">Бриф</a>' in html:
+        errors.append(path+": obsolete brief link")
+    if 'class="nav-cta" href="brief.html"' not in html:
+        errors.append(path+": application CTA missing")
 js=(ROOT/"assets/account.js").read_text(encoding="utf-8")
 for keyword in ("sessionStorage","downloadDemoBrief","resetDemo","reviewedCheck","reduceMotion"):
     if keyword not in js:errors.append("account.js: missing "+keyword)
 if errors:
     print("FAILED:\n"+"\n".join(errors));sys.exit(1)
-print("OK: 3 demo pages, all local links, navigation, demo actions.")
+print("OK: 3 restored demo pages, correct links, simplified nav, demo actions.")
