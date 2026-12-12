@@ -1,0 +1,23 @@
+name: Contrast audit (temporary)
+on:
+  push:
+    branches:
+      - audit/contrast-2026-12-12
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright axe-core
+      - run: npx playwright install --with-deps chromium
+      - name: Audit text contrast on 12 routes
+        run: |
+          python3 -m http.server 8765 > /tmp/tabel-http.log 2>&1 &
+          sleep 2
+          node tools/contrast-audit.mjs
