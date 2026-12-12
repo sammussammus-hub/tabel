@@ -17,14 +17,14 @@
       // Сообщаем родительской странице об успешном завершении без доступа к Яндексу.
       window.parent.postMessage({type:'tabel:yandex-form-submitted'}, location.origin);
       $('#mode').textContent = 'Учебная заявка отправлена.';
-      message.innerHTML = 'Вернитесь к новому брифу на сайте. <a class="textlink" href="brief.html" target="_top">Начать новый бриф</a>';
+      message.innerHTML = 'Вернитесь к новому брифу на сайте. <a class="textlink" href="brief.html" target="_top">Начать новую заявку</a>';
       return;
     }
     // Если Яндекс открыл переход в основной вкладке, также показываем новый чистый бриф.
     history.replaceState(null,'','brief.html');
   }
   $('#mode').textContent =
-    'Учебный режим. Рассчитайте предварительную стоимость, затем заполните встроенную Яндекс Форму. Используйте только вымышленные контакты и тестовые материалы.';
+    'Учебный проект: используйте вымышленные контакты и тестовые файлы. Сумма предварительная.';
   let options;
   try {
     const result = await fetch('assets/options.json');
@@ -97,7 +97,7 @@
       '<p class="smallprint">Введите вымышленные контактные данные, прикрепите только тестовые файлы и отметьте учебное согласие. Отправка выполняется внутри Яндекс Формы.</p>'+
       '<iframe id="tabel-yandex-order" class="yandex-form-frame" title="Учебная заявка на видеомонтаж — ТАБЕЛЬ" name="ya-form-6b15900049af47340487881e" src="'+escape(url)+'" width="100%" height="1100" frameborder="0" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
       '<p class="smallprint">Форма не видна? <a class="textlink" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Открыть анкету в новой вкладке</a></p>'+
-      '<button class="button soft yandex-restart" type="button" id="restartBrief">НАЧАТЬ НОВЫЙ БРИФ ↗</button>'+
+      '<button class="button soft yandex-restart" type="button" id="restartBrief">НОВАЯ ЗАЯВКА ↗</button>'+
       '</div>';
   }
   function ensureYandexEmbed() {
@@ -116,7 +116,7 @@
     try { sessionStorage.removeItem('tabel.parameters.v2'); } catch {}
     message.textContent = submitted
       ? 'Форма отправлена. Предыдущий расчёт очищен — можно заполнить новую заявку.'
-      : 'Новый бриф готов. Все предыдущие параметры сброшены.';
+      : 'Новая заявка готова. Все предыдущие параметры сброшены.';
     draw();
     // Новый бриф появляется вместо прежней формы, без нажатия «Назад».
     document.querySelector('.brief')?.scrollIntoView({block:'start',behavior:'smooth'});
