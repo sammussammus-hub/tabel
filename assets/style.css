@@ -370,3 +370,9 @@ body{font-size:16px;line-height:1.55}
 .filter{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .backtop{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
 .foot .legal-links a{display:inline-flex;align-items:center;min-height:38px}
+
+/* Mobile-only: remove decorative horizontal rules from service cards and links. */
+@media (max-width: 800px) {
+  .services .service { border-top: 0; }
+  .services .service .textlink { border-bottom: 0; padding-bottom: 0; }
+}
