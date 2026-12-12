@@ -1,0 +1,99 @@
+import {chromium} from 'playwright';
+import fs from 'node:fs/promises';
+
+const base = 'http://127.0.0.1:8765';
+const widths = [375, 390, 768, 1024, 1440];
+const browser = await chromium.launch({headless:true});
+await fs.mkdir('qa/screenshots', {recursive:true});
+
+function check(value, message) {
+  if (!value) throw new Error(message);
+}
+async function mockYandex(page) {
+  await page.route(/https:\/\/forms\.yandex\.ru\//, route => {
+    const script = route.request().url().includes('embed.js');
+    return route.fulfill({
+      status:200, contentType: script?'text/javascript':'text/html',
+      body:script?'/* test stub: no network or real submission */':'<!doctype html><title>Test form stub</title><p>Учебная форма</p>',
+    });
+  });
+}
+try {
+  for (const width of widths) {
+    const page = await browser.newPage({viewport:{width,height:900}, deviceScaleFactor:1});
+    await mockYandex(page);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const response = await page.goto(base+'/', {waitUntil:'domcontentloaded'});
+    check(response?.ok(), 'Homepage failed at '+width);
+    await page.locator('#cut-game').waitFor();
+    await page.locator('video').first().waitFor();
+    const layout = await page.evaluate(() => ({
+      docWidth:document.documentElement.scrollWidth,
+      clientWidth:document.documentElement.clientWidth,
+      bodyWidth:document.body.scrollWidth,
+    }));
+    check(layout.docWidth<=layout.clientWidth+1, 'Horizontal overflow at '+width+': '+JSON.stringify(layout));
+    const nav = await page.locator('header .nav').textContent();
+    check(!/\bБриф\b/i.test(nav), 'Old navigation item on homepage');
+    if(width<=800){
+      await page.locator('#menuToggle').click();
+      check(await page.locator('#mainNav').isVisible(), 'Mobile menu closed at '+width);
+      await page.locator('#menuToggle').click();
+    }
+    await page.locator('[data-stage="3"]').click();
+    check((await page.locator('#wf-heading').textContent()).includes('Собираем'), 'Workflow selection broken');
+    check((await page.locator('[data-stage="3"]').getAttribute('aria-pressed'))==='true','Workflow aria state broken');
+    await page.locator('#cut-reward').evaluate(el=>el.hidden=false);
+    const dims=await page.locator('#cut-game #cut-hit, #cut-game .cut-actions .button')
+      .evaluateAll(items=>items.map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height})));
+    check(dims.length===3,'Game controls missing');
+    check(dims.every(x=>Math.abs(x.w-dims[0].w)<=1&&Math.abs(x.h-dims[0].h)<=1),
+      'Unequal game buttons at '+width+': '+JSON.stringify(dims));
+    check(errors.length===0,'Homepage JS error '+width+': '+errors.join('; '));
+    await page.locator('#cut-reward').evaluate(el=>el.hidden=true);
+    await page.screenshot({path:'qa/screenshots/home-'+width+'.png',fullPage:true});
+    await page.close();
+    process.stdout.write('Homepage '+width+'px PASS\n');
+  }
+
+  const page = await browser.newPage({viewport:{width:390,height:900}});
+  await mockYandex(page);
+  const errors = [];
+  page.on('pageerror', e=>errors.push(e.message));
+  await page.goto(base+'/brief.html?promo=CUT10',{waitUntil:'domcontentloaded'});
+  await page.locator('#wizard:not([hidden])').waitFor();
+  await page.locator('select[name="type"]').selectOption({label:'Мероприятие'});
+  await page.locator('#next').click();
+  await page.locator('select[name="duration"]').selectOption({label:'До 1 минуты'});
+  await page.locator('select[name="format"]').selectOption({index:1});
+  await page.locator('select[name="purpose"]').selectOption({index:1});
+  await page.locator('#next').click();
+  await page.locator('input[name="materials"][value="Видеозаписи"]').check();
+  await page.locator('select[name="volume"]').selectOption({label:'До 30 минут'});
+  await page.locator('#next').click();
+  await page.locator('input[name="graphics"]').check();
+  await page.locator('#next').click();
+  const iframe = page.locator('#tabel-yandex-order');
+  await iframe.waitFor();
+  const link = new URL(await iframe.getAttribute('src'));
+  check(link.hostname==='forms.yandex.ru','Wrong Yandex endpoint');
+  check(link.searchParams.get('estimate_rub')==='8100','Promo estimate not passed: '+link);
+  check(link.searchParams.get('brief_summary').includes('Мероприятие'),'Brief data absent');
+  check(link.searchParams.get('brief_summary').includes('CUT10'),'Promo missing in summary');
+  await page.locator('#restartBrief').click();
+  check((await page.locator('#count').textContent()).includes('1 из 5'),'New application does not reset wizard');
+  check(errors.length===0,'Brief JS errors: '+errors.join('; '));
+  await page.screenshot({path:'qa/screenshots/brief-mobile.png',fullPage:true});
+  await page.goto(base+'/brief.html?submitted=1',{waitUntil:'domcontentloaded'});
+  await page.locator('#wizard:not([hidden])').waitFor();
+  check((await page.locator('#count').textContent()).includes('1 из 5'),'Submit redirect reset broken');
+  for(const path of ['/cases.html','/team.html','/case.html','/success.html','/legal/privacy.html','/legal/consent.html']){
+    const result = await page.goto(base+path,{waitUntil:'domcontentloaded'});
+    check(result?.ok(),'Route broken '+path);
+  }
+  await page.close();
+  process.stdout.write('Brief, promo, iframe values, reset, and route smoke tests PASS\n');
+} finally {
+  await browser.close();
+}
