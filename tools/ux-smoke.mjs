@@ -53,6 +53,19 @@ try {
     check(errors.length===0,'Homepage JS error '+width+': '+errors.join('; '));
     await page.locator('#cut-reward').evaluate(el=>el.hidden=true);
     await page.screenshot({path:'qa/screenshots/home-'+width+'.png',fullPage:true});
+    // Verify every public page, the restored demo, and legal text at each viewport.
+    const routes=['/cases.html','/team.html','/case.html','/brief.html','/account.html','/account-project.html','/account-settings.html','/success.html','/legal/privacy.html','/legal/consent.html'];
+    for(const route of routes){
+      const result=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+      check(result?.ok(),'Route '+route+' inaccessible at '+width);
+      if(route==='/brief.html') await page.locator('#wizard:not([hidden])').waitFor();
+      const bounds=await page.evaluate(()=>({
+        viewport:document.documentElement.clientWidth,
+        scroll:document.documentElement.scrollWidth,
+      }));
+      check(bounds.scroll<=bounds.viewport+1,
+        'Horizontal overflow on '+route+' at '+width+': '+JSON.stringify(bounds));
+    }
     await page.close();
     process.stdout.write('Homepage '+width+'px PASS\n');
   }

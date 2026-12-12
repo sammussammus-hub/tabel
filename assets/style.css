@@ -365,3 +365,8 @@ body{font-size:16px;line-height:1.55}
 @media(prefers-reduced-motion:reduce){
  #workflow .wf-clip{transition:none}
 }
+
+/* Consistent touch targets for filters and secondary navigation. */
+.filter{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.backtop{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.foot .legal-links a{display:inline-flex;align-items:center;min-height:38px}
