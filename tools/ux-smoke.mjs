@@ -59,9 +59,18 @@ try {
       check(await page.locator('#mainNav').isVisible(), 'Mobile menu closed at '+width);
       await page.locator('#menuToggle').click();
     }
+    check(await page.locator('#workflow .wf-item').count()===5,'Five workflow stages missing');
+    check((await page.locator('[data-stage="0"]').getAttribute('aria-expanded'))==='true','First workflow item should be expanded initially');
     await page.locator('[data-stage="3"]').click();
-    check((await page.locator('#wf-heading').textContent()).includes('Собираем'), 'Workflow selection broken');
-    check((await page.locator('[data-stage="3"]').getAttribute('aria-pressed'))==='true','Workflow aria state broken');
+    check((await page.locator('[data-stage="3"]').getAttribute('aria-expanded'))==='true','Accordion expansion broken');
+    check((await page.locator('[data-stage="0"]').getAttribute('aria-expanded'))==='false','Previous workflow panel did not close');
+    check(await page.locator('#wf-panel-3').isVisible(),'Selected detail not visible');
+    check(await page.locator('#wf-panel-0').isHidden(),'Previous detail not hidden');
+    check((await page.locator('#wf-panel-3').textContent()).includes('Собираем'),'Fourth step description missing');
+    check((await page.locator('#wf-step-count').textContent())==='04 / 05','Workflow counter did not update');
+    const fillWidth=await page.locator('#wf-progress-fill').evaluate(el=>parseFloat(el.style.width));
+    check(fillWidth===80,'Workflow progress indicator not updated');
+    check(!(await page.locator('#workflow').evaluate(el=>el.scrollWidth>el.clientWidth+1)),'Workflow overflows at '+width);
     await page.locator('#cut-reward').evaluate(el=>el.hidden=false);
     const dims=await page.locator('#cut-game #cut-hit, #cut-game .cut-actions .button')
       .evaluateAll(items=>items.map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height})));
