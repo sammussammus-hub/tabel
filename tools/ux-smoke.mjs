@@ -54,10 +54,22 @@ try {
         style.display==='inline-flex';
     }));
     check(correctLinks, 'Minimal case links failed at '+width);
+    // Navigation and menu taps must never reload the current home document.
+    await page.evaluate(() => {window.__tabelDocumentMarker = 'preserve-home';});
+    await page.locator('header a.brand').click();
+    check(await page.evaluate(() => window.__tabelDocumentMarker === 'preserve-home'), 'Brand tap reloaded homepage at '+width);
     if(width<=800){
       await page.locator('#menuToggle').click();
       check(await page.locator('#mainNav').isVisible(), 'Mobile menu closed at '+width);
+      await page.locator('#mainNav a[href="#contacts"]').click();
+      check(!(await page.locator('#mainNav').isVisible()), 'In-page Contacts did not close mobile menu at '+width);
+      check(await page.evaluate(() => window.__tabelDocumentMarker === 'preserve-home'), 'Contacts tap reloaded homepage at '+width);
       await page.locator('#menuToggle').click();
+      await page.locator('#mainNav a[href="#top"]').click();
+      check(await page.evaluate(() => window.__tabelDocumentMarker === 'preserve-home'), 'Home tap reloaded homepage at '+width);
+    } else {
+      await page.locator('#mainNav a[href="#contacts"]').click();
+      check(await page.evaluate(() => window.__tabelDocumentMarker === 'preserve-home'), 'Contacts tap reloaded homepage at '+width);
     }
     check(await page.locator('#workflow .wf-item').count()===5,'Five workflow stages missing');
     check((await page.locator('[data-stage="0"]').getAttribute('aria-expanded'))==='true','First workflow item should be expanded initially');
@@ -117,6 +129,16 @@ try {
   const iframe = page.locator('#tabel-yandex-order');
   await iframe.waitFor();
   const link = new URL(await iframe.getAttribute('src'));
+  await page.evaluate(() => {window.__originalYandexIframe=document.getElementById('tabel-yandex-order');window.__briefMarker='preserve-brief';});
+  await page.locator('#promoCode').press('Enter');
+  check(await page.evaluate(() => window.__originalYandexIframe===document.getElementById('tabel-yandex-order')),
+    'Enter silently reloaded embedded Yandex form');
+  await page.locator('#applyPromo').click();
+  check(await page.evaluate(() => window.__originalYandexIframe===document.getElementById('tabel-yandex-order')),
+    'Applying unchanged promo silently reloaded Yandex form');
+  check(await page.evaluate(() => window.__briefMarker==='preserve-brief'),
+    'Promo interaction reloaded outer brief document');
+  check(await page.locator('#next').isHidden(),'Wizard continue button was visible inside final embedded form step');
   check(link.hostname==='forms.yandex.ru','Wrong Yandex endpoint');
   check(link.searchParams.get('estimate_rub')==='8100','Promo estimate not passed: '+link);
   check(link.searchParams.get('brief_summary').includes('Мероприятие'),'Brief data absent');

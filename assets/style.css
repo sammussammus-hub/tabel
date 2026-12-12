@@ -442,3 +442,7 @@ body{font-size:16px;line-height:1.55}
 }
 
 @media (prefers-reduced-motion:reduce){#workflow #wf-progress-fill,#workflow .wf-item,#workflow .wf-chevron{transition:none}}
+
+/* Honor the final wizard step's hidden button, even when .button uses display:flex. */
+#wizard #next[hidden]{display:none!important}
+#contacts{scroll-margin-top:88px}

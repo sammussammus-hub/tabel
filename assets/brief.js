@@ -144,7 +144,17 @@
     $('#next').hidden=step===4;
     if(step===4) ensureYandexEmbed();
     const apply = document.getElementById('applyPromo');
-    if(apply) apply.onclick=()=>{d.promo=String(document.getElementById('promoCode').value||'').trim().toUpperCase();draw();};
+    if (apply) apply.onclick = () => {
+      const proposed = String(document.getElementById('promoCode').value || '').trim().toUpperCase();
+      // Keep the live Yandex iframe intact if the calculation did not change.
+      if (proposed === String(d.promo || '').trim().toUpperCase()) {
+        const note = document.getElementById('promoStatus');
+        if (note) note.textContent = 'Расчёт уже актуален. Можно отправлять заявку.';
+        return;
+      }
+      d.promo = proposed;
+      draw(); // An explicit change needs a new prefilled URL for the Yandex form.
+    };
     const restart = document.getElementById('restartBrief');
     if (restart) restart.onclick = () => restartBrief(false);
     const date=form.elements.date;
@@ -167,7 +177,14 @@
   form.onsubmit=event=>{
     event.preventDefault();
     // Последний шаг отправляется самой Яндекс Формой внутри iframe.
-    if(step===4){document.getElementById('applyPromo')?.click();return;}
+    // Enter inside the promo field can submit the outer HTML form on mobile.
+    // Never refresh the Yandex iframe from implicit form submission.
+    if (step === 4) {
+      const input = document.getElementById('promoCode');
+      if (input && String(input.value || '').trim().toUpperCase() !== String(d.promo || '').trim().toUpperCase())
+        message.textContent = 'Для изменения стоимости нажмите «Применить / обновить расчёт».';
+      return;
+    }
     if(step===2&&!d.materials.length){
       message.textContent='Выберите хотя бы один вариант материалов.';
       return;

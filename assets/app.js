@@ -12,16 +12,36 @@ const price = amount => amount.toLocaleString('ru-RU') + ' ₽';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[ch]);
 const pairs = rows => '<dl>' + rows.map(([k,v]) => '<dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd>').join('') + '</dl>';
 const menu = $('#mainNav');
-$('#menuToggle').onclick = event => {
-  const open = menu.classList.toggle('open');
-  event.currentTarget.setAttribute('aria-expanded', open);
-  event.currentTarget.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-};
-menu.querySelector('[href="'+page+'.html"]')?.setAttribute('aria-current','page');
+const menuToggle = $('#menuToggle');
+function setMenuOpen(open) {
+  menu.classList.toggle('open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+}
+menuToggle.addEventListener('click', () => setMenuOpen(!menu.classList.contains('open')));
+menu.querySelector('[href="'+(page === 'index' ? '#top' : page+'.html')+'"]')?.setAttribute('aria-current','page');
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.classList.contains('open')) {
-    $('#menuToggle').click();
-    $('#menuToggle').focus();
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
+// An internal navigation click must not re-download the current document.
+// This matters in iOS in-app browsers, which visibly flash/repaint on reload.
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]');
+  if (!link || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+  let destination;
+  try { destination = new URL(link.href, location.href); } catch { return; }
+  if (destination.origin !== location.origin ||
+      destination.pathname !== location.pathname ||
+      destination.search !== location.search) return;
+  if (menu.contains(link)) setMenuOpen(false);
+  if (!destination.hash) {
+    event.preventDefault();
+    window.scrollTo({top:0,behavior:'smooth'});
   }
 });
 async function catalog() {
