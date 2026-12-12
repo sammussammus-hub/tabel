@@ -36,22 +36,24 @@ try {
     check(layout.docWidth<=layout.clientWidth+1, 'Horizontal overflow at '+width+': '+JSON.stringify(layout));
     const nav = await page.locator('header .nav').textContent();
     check(!/\bБриф\b/i.test(nav), 'Old navigation item on homepage');
-    const links=page.locator('.services .service .service-montage-cta');
-    check(await links.count()===3, 'Expected exactly 3 montage-case links');
+    const links=page.locator('.services .service .service-case-link');
+    check(await links.count()===3, 'Expected exactly 3 minimalist service links');
     const correctLinks=await links.evaluateAll(items=>items.every((item,i)=>{
       const bounds=item.getBoundingClientRect();
-      const svg=item.querySelector('svg.service-montage-arrow');
+      const svg=item.querySelector('svg.service-case-arrow');
+      const style=getComputedStyle(item);
       return item.getAttribute('aria-label')?.includes(': ') &&
-        item.textContent.includes('Открыть кейс') &&
-        item.querySelector('.service-montage-index')?.textContent===String(i+1).padStart(2,'0') &&
+        item.textContent.includes('Смотреть примеры') &&
+        !item.querySelector('.service-montage-index') &&
         svg?.getAttribute('aria-hidden')==='true' &&
         ['presentation','event','creator'][i]===new URL(item.href).searchParams.get('category') &&
         bounds.width<=document.documentElement.clientWidth &&
-        bounds.height>=56 &&
-        getComputedStyle(item).borderBottomWidth==='0px' &&
-        getComputedStyle(item).display==='grid';
+        bounds.height>=44 &&
+        style.borderBottomWidth==='0px' &&
+        style.backgroundColor==='rgba(0, 0, 0, 0)' &&
+        style.display==='inline-flex';
     }));
-    check(correctLinks, 'Montage CTAs failed at '+width);
+    check(correctLinks, 'Minimal case links failed at '+width);
     if(width<=800){
       await page.locator('#menuToggle').click();
       check(await page.locator('#mainNav').isVisible(), 'Mobile menu closed at '+width);

@@ -379,77 +379,52 @@ body{font-size:16px;line-height:1.55}
 
 
 
-/* Service cards / montage clip CTA (inspired by the site's timeline) */
-.services .service .service-montage-cta{
-  display:grid;
-  grid-template-columns:64px minmax(0,1fr) 44px;
-  align-items:stretch;
-  width:100%;
-  max-width:440px;
-  min-height:60px;
-  margin-top:24px;
+
+/* Services are descriptive; their case links are deliberately secondary. */
+.services .service .service-case-link {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+  margin-top:16px;
+  padding:0;
+  background:transparent;
   border:0;
-  background:var(--accent);
-  color:var(--white);
+  color:var(--accent);
+  font:600 14px/1.35 'IBM Plex Sans',Arial,sans-serif;
+  letter-spacing:.015em;
   text-decoration:none;
   text-transform:uppercase;
-  font:700 15px/1.25 'IBM Plex Sans',Arial,sans-serif;
-  letter-spacing:.015em;
-  transition:background .2s ease;
+  cursor:pointer;
 }
-.services .service .service-montage-index{
-  display:grid;
-  place-items:center;
-  height:100%;
-  background:var(--green);
-  color:#172d20;
-  font:500 22px/1 'IBM Plex Mono',monospace;
-  transition:background .2s ease;
-}
-.services .service .service-montage-label{
-  display:flex;
-  align-items:center;
-  min-width:0;
-  padding:12px 16px;
-  white-space:nowrap;
-}
-.services .service .service-montage-arrow{
+.services .service .service-case-link svg {
   display:block;
-  align-self:center;
-  width:24px;
-  height:24px;
-  color:var(--white);
-  transition:transform .2s ease;
+  flex:0 0 20px;
+  width:20px;
+  height:20px;
+  transform:translate(0,0);
+  transition:transform .18s ease;
 }
-.services .service .service-montage-cta:hover,
-.services .service .service-montage-cta:focus-visible{
-  background:var(--purple);
-  color:var(--white);
+.services .service .service-case-link:hover {
+  color:var(--ink);
 }
-.services .service .service-montage-cta:hover .service-montage-index,
-.services .service .service-montage-cta:focus-visible .service-montage-index{
-  background:var(--aqua);
+.services .service .service-case-link:hover svg,
+.services .service .service-case-link:focus-visible svg {
+  transform:translate(2px,-2px);
 }
-.services .service .service-montage-cta:hover .service-montage-arrow,
-.services .service .service-montage-cta:focus-visible .service-montage-arrow{
-  transform:translateX(3px);
+.services .service .service-case-link:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:4px;
 }
-.services .service .service-montage-cta:focus-visible{
-  outline:3px solid var(--ink);
-  outline-offset:3px;
-}
-@media (max-width:640px){
-  .services .service .service-montage-cta{
-    grid-template-columns:60px minmax(0,1fr) 40px;
-    min-height:56px;
-    margin-top:20px;
-    font-size:14px;
+@media (max-width:640px) {
+  .services .service .service-case-link {
+    margin-top:12px;
+    min-height:48px;
+    gap:10px;
   }
-  .services .service .service-montage-label{padding:10px 12px}
-  .services .service .service-montage-arrow{width:21px;height:21px}
 }
-@media(prefers-reduced-motion:reduce){
-  .services .service .service-montage-cta,
-  .services .service .service-montage-index,
-  .services .service .service-montage-arrow{transition:none}
+@media (prefers-reduced-motion:reduce) {
+  .services .service .service-case-link svg {
+    transition:none;
+  }
 }
