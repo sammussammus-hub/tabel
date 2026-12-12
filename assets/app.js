@@ -36,11 +36,21 @@ document.addEventListener('click', event => {
   let destination;
   try { destination = new URL(link.href, location.href); } catch { return; }
   if (destination.origin !== location.origin ||
-      destination.pathname !== location.pathname ||
-      destination.search !== location.search) return;
+      destination.pathname !== location.pathname) return;
+  const rawHref = link.getAttribute('href') || '';
+  // An explicitly different query is a real navigation to another state.
+  // A plain link to the current file must not reload the whole document just
+  // because the current page has ?category=... or ?promo=... in its URL.
+  if (destination.search !== location.search && rawHref.includes('?')) return;
   if (menu.contains(link)) setMenuOpen(false);
   if (!destination.hash) {
     event.preventDefault();
+    if (page === 'cases' && destination.search === '' && location.search) {
+      // Reset the existing catalog without fetching the same page again.
+      const all = document.querySelector('[data-filter="all"]');
+      if (all) all.click();
+      else history.replaceState(null, '', 'cases.html');
+    }
     window.scrollTo({top:0,behavior:'smooth'});
   }
 });
