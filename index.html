@@ -1,4 +1,23 @@
-<!doctype html><html lang="ru" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Видеопродакшен · ТАБЕЛЬ</title><link rel="stylesheet" href="assets/style.css"><script defer src="assets/app.js"></script><style>
+<!doctype html><html lang="ru" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ТАБЕЛЬ — видеомонтаж презентаций, событий и видео для авторов</title>
+<meta name="description" content="ТАБЕЛЬ — студия видеомонтажа. Монтируем презентации, события и видео для авторов. Добавляем графику и ИИ-сцены.">
+<meta name="theme-color" content="#e3ecec">
+<link rel="canonical" href="https://sammussammus-hub.github.io/tabel/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="ТАБЕЛЬ">
+<meta property="og:url" content="https://sammussammus-hub.github.io/tabel/">
+<meta property="og:title" content="ТАБЕЛЬ — ваши истории, наш монтаж">
+<meta property="og:description" content="Монтируем презентации, события и видео для авторов. Добавляем графику и ИИ-сцены.">
+<meta property="og:image" content="https://sammussammus-hub.github.io/tabel/assets/media/TABEL_telegram_preview.jpg">
+<meta property="og:image:secure_url" content="https://sammussammus-hub.github.io/tabel/assets/media/TABEL_telegram_preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ТАБЕЛЬ — ваши истории, наш монтаж. Студия видеомонтажа с 3D-графикой.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ТАБЕЛЬ — ваши истории, наш монтаж">
+<meta name="twitter:description" content="Монтаж презентаций, событий и видео для авторов. Графика и ИИ-сцены.">
+<meta name="twitter:image" content="https://sammussammus-hub.github.io/tabel/assets/media/TABEL_telegram_preview.jpg"><link rel="stylesheet" href="assets/style.css"><script defer src="assets/app.js"></script><style>
 /* Kinetic typography: collision, editing playhead, hard cut */
 .tabel-kinetic .tk-top{display:block;overflow:hidden;padding:.04em 0;margin:-.04em 0}
 .tabel-kinetic .tk-stories{display:block}
@@ -167,7 +186,38 @@ body[data-page="index"] #main > #home.hero-video-bg{position:relative;isolation:
   .hero-video-bg .tk-right::after{display:none!important}
 }
 
-</style></head><body data-page="index"><a class="skip" href="#main">К содержанию</a><header class="masthead"><div class="container"><a href="#top" class="brand" aria-label="ТАБЕЛЬ — к началу страницы">ТАБЕЛЬ</a><button type="button" class="menubtn" id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">☰</button><nav class="nav" id="mainNav" aria-label="Основное меню"><a href="#top">Главная</a><a href="cases.html">Кейсы</a><a href="team.html">Команда</a><a href="#contacts">Контакты</a><a class="nav-cta" href="brief.html">Оставить заявку</a></nav></div></header><main id="main"><section id="home" class="hero hero-video-bg"><div class="hero-video-layer" aria-hidden="true"><video class="hero-background-video" autoplay muted loop playsinline preload="auto"><source src="assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.webm" type="video/webm"><source src="assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.mp4" type="video/mp4"></video></div><div class="container"><div class="hero-intro"><h1 class="display tabel-kinetic"><span class="tk-top"><span class="tk-stories">ВАШИ ИСТОРИИ.</span></span><span class="accent tk-edit"><span class="tk-word tk-left">НАШ</span> <span class="tk-word tk-right">МОНТАЖ.</span></span></h1><p class="hero-copy">Монтируем презентации, события и видео для авторов. Добавляем графику и ИИ-сцены.</p></div><div class="hero-actions"><a class="button" href="brief.html">Оставить заявку</a><a class="textlink" href="cases.html">Смотреть кейсы</a></div></div></section><section class="section" id="challenge"><div class="container" id="cut-game-mount"></div></section><script>  function showCutGame() {
+
+/* Telegram, Safari and other in-app browsers: stable mobile hero without blank bands. */
+.hero-video-bg .hero-video-layer{
+  z-index:0;
+  background:#d8dfe4 url("assets/media/TABEL_hero_poster.jpg") center center/cover no-repeat;
+}
+.hero-video-bg::before{z-index:1}
+.hero-video-bg > .container{z-index:2}
+@media(max-width:800px){
+  body[data-page="index"] #main > #home.hero-video-bg{
+    min-height:0!important;
+    padding:clamp(24px,4svh,40px) 0 clamp(32px,5svh,52px)!important;
+    align-items:flex-start!important;
+    background:#d8dfe4;
+  }
+  .hero-video-bg .hero-video-layer{
+    background-position:56% center;
+  }
+  .hero-video-bg .hero-background-video{
+    object-position:56% center;
+  }
+  .hero-video-bg::before{
+    background:linear-gradient(90deg,rgba(239,238,251,.88),rgba(239,238,251,.67) 65%,rgba(239,238,251,.35));
+  }
+  .hero-video-bg .hero-intro{gap:16px}
+  .hero-video-bg .hero-actions{padding-top:18px}
+}
+@media(max-width:640px){
+  .hero-video-bg .hero-background-video{object-position:58% center}
+  .hero-video-bg .hero-video-layer{background-position:58% center}
+}
+</style></head><body data-page="index"><a class="skip" href="#main">К содержанию</a><header class="masthead"><div class="container"><a href="#top" class="brand" aria-label="ТАБЕЛЬ — к началу страницы">ТАБЕЛЬ</a><button type="button" class="menubtn" id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">☰</button><nav class="nav" id="mainNav" aria-label="Основное меню"><a href="#top">Главная</a><a href="cases.html">Кейсы</a><a href="team.html">Команда</a><a href="#contacts">Контакты</a><a class="nav-cta" href="brief.html">Оставить заявку</a></nav></div></header><main id="main"><section id="home" class="hero hero-video-bg"><div class="hero-video-layer" aria-hidden="true"><video class="hero-background-video" autoplay muted loop playsinline preload="metadata" poster="assets/media/TABEL_hero_poster.jpg"><source src="assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.webm" type="video/webm"><source src="assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.mp4" type="video/mp4"></video></div><div class="container"><div class="hero-intro"><h1 class="display tabel-kinetic"><span class="tk-top"><span class="tk-stories">ВАШИ ИСТОРИИ.</span></span><span class="accent tk-edit"><span class="tk-word tk-left">НАШ</span> <span class="tk-word tk-right">МОНТАЖ.</span></span></h1><p class="hero-copy">Монтируем презентации, события и видео для авторов. Добавляем графику и ИИ-сцены.</p></div><div class="hero-actions"><a class="button" href="brief.html">Оставить заявку</a><a class="textlink" href="cases.html">Смотреть кейсы</a></div></div></section><section class="section" id="challenge"><div class="container" id="cut-game-mount"></div></section><script>  function showCutGame() {
     if (document.getElementById('cut-game')) return;
     const panel = document.createElement('section');
     panel.id = 'cut-game';
