@@ -120,3 +120,48 @@ async function showReceipt() {
     box.innerHTML = '<p>Подтверждённая отправка в этом браузере не найдена или сервер недоступен.</p><a class="textlink" href="brief.html">Вернуться к брифу</a>';
   }
 }
+
+
+/* Keep the silent hero film running while visible, including after iOS Safari
+   collapses browser chrome, restores a tab, or interrupts autoplay on scroll.
+   Never seek on scroll: retaining currentTime prevents visual jumps. */
+if (page === 'index') {
+  const film = document.querySelector('#home .hero-background-video');
+  const hero = document.querySelector('#home');
+  if (film && hero) {
+    film.muted = true;
+    film.defaultMuted = true;
+    film.loop = true;
+    film.playsInline = true;
+    film.setAttribute('playsinline', '');
+    film.setAttribute('webkit-playsinline', '');
+    let onScreen = true;
+    let lastAttempt = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const ensureFilm = () => {
+      if (document.hidden || !onScreen || reducedMotion.matches || !film.isConnected || !film.paused) return;
+      const now = performance.now();
+      if (now - lastAttempt < 450) return;
+      lastAttempt = now;
+      const promise = film.play();
+      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        onScreen = !!entries[0]?.isIntersecting;
+        if (onScreen) ensureFilm();
+      }, {threshold:0.01}).observe(hero);
+    }
+    film.addEventListener('pause', ensureFilm);
+    film.addEventListener('canplay', ensureFilm);
+    film.addEventListener('ended', () => {
+      if (film.ended) film.currentTime = 0;
+      ensureFilm();
+    });
+    document.addEventListener('visibilitychange', ensureFilm);
+    window.addEventListener('pageshow', ensureFilm);
+    window.addEventListener('focus', ensureFilm);
+    window.addEventListener('scroll', ensureFilm, {passive:true});
+    ensureFilm();
+  }
+}
