@@ -45,7 +45,60 @@ body[data-page="index"] #main > #home.hero-video-bg{position:relative;isolation:
 @media(max-width:640px){body[data-page="index"] #main > #home.hero-video-bg{min-height:620px;padding:90px 0 60px!important}.hero-video-bg > .container{width:calc(100% - 32px)}.hero-video-bg .hero-intro{gap:24px}.hero-video-bg .hero-actions{padding-top:45px;gap:12px;flex-direction:column;align-items:stretch}.hero-video-bg .hero-actions .textlink{align-self:flex-start}.hero-video-bg::before{background:linear-gradient(180deg,rgba(238,235,252,.80),rgba(236,232,252,.70))}}
 @media(prefers-reduced-motion:reduce){.hero-video-bg .hero-background-video{display:none}.hero-video-bg .hero-video-layer{background:#dcdaf4 url("assets/media/showreel-cover.svg") center/cover no-repeat}}
 
-</style></head><body data-page="index"><a class="skip" href="#main">К содержанию</a><header class="masthead"><div class="container"><a href="#top" class="brand" aria-label="ТАБЕЛЬ — к началу страницы">ТАБЕЛЬ</a><button type="button" class="menubtn" id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">☰</button><nav class="nav" id="mainNav" aria-label="Основное меню"><a href="#top">Главная</a><a href="cases.html">Кейсы</a><a href="team.html">Команда</a><a href="#contacts">Контакты</a><a class="nav-cta" href="brief.html">Оставить заявку</a></nav></div></header><main id="main"><section id="home" class="hero hero-video-bg"><div class="hero-video-layer" aria-hidden="true"><video class="hero-background-video" autoplay muted loop playsinline preload="metadata" poster="assets/media/showreel-cover.svg"><source src="assets/media/3D_services-_1_.webm" type="video/webm"></video></div><div class="container"><div class="hero-intro"><h1 class="display tabel-kinetic"><span class="tk-top"><span class="tk-stories">ВАШИ ИСТОРИИ.</span></span><span class="accent tk-edit"><span class="tk-word tk-left">НАШ</span> <span class="tk-word tk-right">МОНТАЖ.</span></span></h1><p class="hero-copy">Монтируем презентации, события и видео для авторов. Добавляем графику и ИИ-сцены по задаче.</p></div><div class="hero-actions"><a class="button" href="brief.html">Оставить заявку</a><a class="textlink" href="cases.html">Смотреть кейсы</a></div></div></section><section class="section" id="challenge"><div class="container" id="cut-game-mount"></div></section><script>  function showCutGame() {
+
+/* 13 Dec 2026: clean-video hero, left title and service copy directly beneath. */
+.hero-video-bg .hero-intro{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:24px;
+  max-width:min(820px,80%);
+}
+.hero-video-bg .display{
+  font-size:clamp(48px,6.8vw,106px);
+  line-height:1.04;
+  letter-spacing:-.035em;
+  max-width:100%;
+  margin:0;
+}
+.hero-video-bg .tk-top,.hero-video-bg .tk-edit{white-space:nowrap;max-width:100%}
+.hero-video-bg .hero-copy{
+  font-size:clamp(17px,1.52vw,22px);
+  line-height:1.5;
+  max-width:610px;
+  margin:0;
+  color:#14121c;
+  text-shadow:none;
+}
+.hero-video-bg .hero-actions{
+  padding-top:34px;
+  justify-content:flex-start;
+  align-items:center;
+  gap:28px;
+  flex-direction:row;
+}
+.hero-video-bg::before{
+  background:linear-gradient(90deg,rgba(239,238,251,.84) 0%,rgba(239,237,251,.64) 38%,rgba(238,236,250,.16) 77%,rgba(238,236,250,.05) 100%);
+}
+@media(max-width:900px){
+  .hero-video-bg .hero-intro{max-width:100%;gap:18px}
+  .hero-video-bg .display{font-size:clamp(42px,8vw,76px)}
+  .hero-video-bg .hero-copy{max-width:560px}
+  .hero-video-bg .hero-actions{padding-top:28px}
+}
+@media(max-width:640px){
+  .hero-video-bg .hero-intro{max-width:100%;gap:20px}
+  .hero-video-bg .display{font-size:clamp(35px,8.5vw,57px);letter-spacing:-.047em}
+  .hero-video-bg .hero-copy{font-size:16px;max-width:100%;line-height:1.5}
+  .hero-video-bg .hero-actions{padding-top:20px;gap:12px;flex-direction:column;align-items:stretch}
+  .hero-video-bg::before{background:linear-gradient(90deg,rgba(239,238,251,.90),rgba(239,238,251,.65))}
+}
+@media(max-width:365px){
+  .hero-video-bg .display{font-size:33px}
+}
+
+</style></head><body data-page="index"><a class="skip" href="#main">К содержанию</a><header class="masthead"><div class="container"><a href="#top" class="brand" aria-label="ТАБЕЛЬ — к началу страницы">ТАБЕЛЬ</a><button type="button" class="menubtn" id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">☰</button><nav class="nav" id="mainNav" aria-label="Основное меню"><a href="#top">Главная</a><a href="cases.html">Кейсы</a><a href="team.html">Команда</a><a href="#contacts">Контакты</a><a class="nav-cta" href="brief.html">Оставить заявку</a></nav></div></header><main id="main"><section id="home" class="hero hero-video-bg"><div class="hero-video-layer" aria-hidden="true"><video class="hero-background-video" autoplay muted loop playsinline preload="metadata" poster="assets/media/showreel-cover.svg"><source src="assets/media/3D_services-_1_.webm" type="video/webm"></video></div><div class="container"><div class="hero-intro"><h1 class="display tabel-kinetic"><span class="tk-top"><span class="tk-stories">ВАШИ ИСТОРИИ.</span></span><span class="accent tk-edit"><span class="tk-word tk-left">НАШ</span> <span class="tk-word tk-right">МОНТАЖ.</span></span></h1><p class="hero-copy">Монтируем презентации, события и видео для авторов. Добавляем графику и ИИ-сцены.</p></div><div class="hero-actions"><a class="button" href="brief.html">Оставить заявку</a><a class="textlink" href="cases.html">Смотреть кейсы</a></div></div></section><section class="section" id="challenge"><div class="container" id="cut-game-mount"></div></section><script>  function showCutGame() {
     if (document.getElementById('cut-game')) return;
     const panel = document.createElement('section');
     panel.id = 'cut-game';
