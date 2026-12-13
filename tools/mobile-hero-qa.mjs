@@ -30,6 +30,13 @@ for(const [name,engine] of engines){
         const t=title.getBoundingClientRect();
         const sec=second.getBoundingClientRect();
         return {
+          heroHeight:hero.getBoundingClientRect().height,
+          heroMinHeight:getComputedStyle(hero).minHeight,
+          poster:video.getAttribute('poster'),
+          bgImage:getComputedStyle(hero.querySelector('.hero-video-layer')).backgroundImage,
+          ogTitle:document.querySelector('meta[property="og:title"]')?.content,
+          ogDescription:document.querySelector('meta[property="og:description"]')?.content,
+          ogImage:document.querySelector('meta[property="og:image"]')?.content,
           bodyWidth:document.documentElement.scrollWidth,
           viewport:document.documentElement.clientWidth,
           headerTop:h.top,
@@ -49,6 +56,12 @@ for(const [name,engine] of engines){
           canPlayMp4:video.canPlayType('video/mp4')
         };
       });
+      if(metrics.heroHeight>630||metrics.heroMinHeight!=='0px')
+        throw Error(name+' '+width+' oversized blank mobile hero: '+JSON.stringify(metrics));
+      if(metrics.poster!=='assets/media/TABEL_hero_poster.jpg'||!metrics.bgImage.includes('TABEL_hero_poster.jpg'))
+        throw Error(name+' '+width+' missing poster fallback');
+      if(!metrics.ogTitle?.includes('ТАБЕЛЬ')||!metrics.ogDescription||!metrics.ogImage?.endsWith('/TABEL_telegram_preview.jpg'))
+        throw Error(name+' '+width+' Open Graph preview metadata missing');
       if(metrics.bodyWidth>metrics.viewport+1) throw Error(name+' '+width+' horizontal overflow: '+JSON.stringify(metrics));
       if(Math.abs(metrics.headerTop)>2) throw Error(name+' '+width+' header not flush at top: '+metrics.headerTop);
       if(!metrics.headerBackground.includes('227, 236, 236')) throw Error(name+' '+width+' translucent header: '+metrics.headerBackground);
