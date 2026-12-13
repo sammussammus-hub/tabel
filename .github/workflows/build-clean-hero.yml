@@ -1,0 +1,40 @@
+name: Publish clean hero video
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/media/clean-parts/**'
+      - '.github/workflows/build-clean-hero.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble verified clean WEBM and update homepage
+        run: |
+          test -d assets/media/clean-parts || exit 0
+          cat assets/media/clean-parts/part_*.bin > assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.webm
+          echo "9a2176a914bbf653215691c4566b28cdc97808cb5b7e1ffad5b3d87ed03e2e91  assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.webm" | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          index = Path('index.html')
+          s = index.read_text(encoding='utf-8')
+          old = 'src="assets/media/3D_services-_1_.webm"'
+          new = 'src="assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.webm"'
+          if new not in s:
+              assert old in s, "Background video reference not found"
+              index.write_text(s.replace(old, new), encoding='utf-8')
+          PY
+      - name: Publish new video and remove temporary chunks
+        run: |
+          test -f assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.webm || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -rf assets/media/clean-parts
+          git add index.html assets/media/TABEL_3D_CLEAN_ORIGINAL_SEQUENCE.webm
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish clean 3D hero video and remove temporary upload chunks"
+          git push
