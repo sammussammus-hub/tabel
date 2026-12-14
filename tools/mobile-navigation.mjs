@@ -53,11 +53,13 @@ for(const [engine,browserType] of engines) {
     await preserve(page,'cases-'+engine,()=>page.locator('#menuToggle').tap());
     await preserve(page,'cases-'+engine,()=>page.locator('header a[href="cases.html"]').tap());
     check(errors.length===0,engine+' case JS errors '+errors.join('; '));
+    // Capture outgoing Telegram links without opening a real chat.
+    await page.addInitScript(()=>{window.open=(url)=>{window.__telegramUrl=String(url);return null;};});
     await page.goto(base+'/request.html?promo=CUT10',{waitUntil:'domcontentloaded'});
     await setMarker(page,'request-'+engine);
     await page.locator('#quick-contact').fill('+7 900 000-00-00');
     await preserve(page,'request-'+engine,()=>page.locator('#quick-request button[type="submit"]').tap());
-    check(await page.locator('#quick-result').isVisible(),'Contact draft missing in '+engine);
+    check(await page.evaluate(()=>Boolean(window.__telegramUrl)),'Telegram navigation missing');
     check(await page.locator('#tabel-yandex-order').count()===0,'External form must stay optional');
     await page.locator('#open-calculator').tap();
     await page.locator('#wizard:not([hidden])').waitFor();
@@ -83,7 +85,7 @@ for(const [engine,browserType] of engines) {
     check(await page.locator('#full-request, #tabel-yandex-order').count()===0,'Removed Yandex form still present');
     await page.locator('#quick-contact').fill('@example_demo');
     await page.locator('#quick-request button[type="submit"]').tap();
-    const transferred=new URL(await page.locator('#telegram-draft').getAttribute('href')).searchParams.get('text');
+    const transferred=new URL(await page.evaluate(()=>window.__telegramUrl)).searchParams.get('text');
     check(transferred.includes('Мероприятие')&&transferred.replace(/\D/g,'').includes('9000'),'Telegram draft estimate lost');
     await page.locator('#open-calculator').tap();
     await page.locator('#restartBrief').tap();
