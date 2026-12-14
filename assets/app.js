@@ -55,7 +55,7 @@ document.addEventListener('click', event => {
   }
 });
 async function catalog() {
-  const res = await fetch('assets/cases.tsv');
+  const res = await fetch('assets/cases.tsv?v=itogi-4', {cache:'no-store'});
   if (!res.ok) throw new Error('table');
   const [header,...lines] = (await res.text()).trim().split(/\r?\n/);
   const keys = header.split('\t');
