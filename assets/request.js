@@ -30,18 +30,4 @@
   });
   contact.addEventListener('input',()=>{error.hidden=true;contact.removeAttribute('aria-invalid');result.hidden=true;});
   document.getElementById('copy-draft').onclick=async()=>{const status=document.getElementById('copy-status');try{await navigator.clipboard.writeText(document.getElementById('quick-draft').textContent);status.textContent='Текст скопирован.';}catch{status.textContent='Выделите и скопируйте сообщение вручную.';}};
-  const formUrl=new URL('https://forms.yandex.ru/u/6b15900049af47340487881e');
-  formUrl.searchParams.set('iframe','1');
-  if(calculation?.summary)formUrl.searchParams.set('brief_summary',calculation.summary);
-  else if(promo||type)formUrl.searchParams.set('brief_summary',[type,promo?'Промокод: CUT10':''].filter(Boolean).join(' | '));
-  if(Number.isFinite(calculation?.amount))formUrl.searchParams.set('estimate_rub',String(calculation.amount));
-  document.getElementById('yandex-request-link').href=formUrl.href;
-  document.getElementById('full-request').addEventListener('toggle',e=>{
-    if(!e.target.open||document.getElementById('tabel-yandex-order'))return;
-    const frame=document.createElement('iframe');frame.id='tabel-yandex-order';frame.className='yandex-form-frame';frame.title='Расширенная учебная заявка ТАБЕЛЬ';frame.name='ya-form-6b15900049af47340487881e';frame.src=formUrl.href;frame.referrerPolicy='strict-origin-when-cross-origin';document.getElementById('yandex-request-mount').append(frame);
-    const script=document.createElement('script');script.src='https://forms.yandex.ru/_static/embed.js';script.async=true;document.body.append(script);
-  });
-  window.addEventListener('message',e=>{const frame=document.getElementById('tabel-yandex-order');if(!frame||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='tabel:yandex-form-submitted')return;
-    document.getElementById('yandex-request-status').textContent='Возврат из Яндекс Формы. Проверьте подтверждение отправки в форме.';try{sessionStorage.removeItem('tabel.calculation.v1');}catch{};document.getElementById('full-request').open=false;
-  });
 })();
