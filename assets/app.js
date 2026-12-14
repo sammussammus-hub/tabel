@@ -68,6 +68,7 @@ async function catalog() {
   });
 }
 function caseMedia(row) {
+  if(row.id==='event-01')return {base:'event-itogi',label:'Кейс',caption:'Анимационная заставка · 15 секунд · без звука',vertical:false};
   return row.id==='creator-01'
     ? {base:'creator-pils',label:'Кейс',caption:'Вертикальный ролик · 13 секунд · со звуком',vertical:true}
     : {base:row.category,label:'Демо',caption:'Фрагмент студийного 3D-ролика · 2 секунды · без звука',vertical:false};
@@ -84,7 +85,7 @@ async function showCatalog() {
       }
       document.title = row.subtitle + ' · ТАБЕЛЬ';
       const media=caseMedia(row);
-      status.innerHTML = '<a class="textlink" href="cases.html?category='+row.category+'">К каталогу</a><p class="eyebrow">'+(media.vertical?'Кейс':'Демонстрационный материал')+' / '+escape(row.title)+'</p><h1 class="section-title">'+escape(row.subtitle)+'</h1><div class="video-shell'+(media.vertical?' video-shell-vertical':'')+'"><video controls playsinline preload="metadata" aria-label="'+escape(row.subtitle)+'" poster="assets/media/'+media.base+'.webp" src="assets/media/'+media.base+'.mp4"></video></div><p>'+media.caption+'</p><div class="detail-copy">'+[['Задача',row.task],['Монтаж и графика',row.method],['Результат',row.result]].map(([k,v])=>'<div><h2>'+k+'</h2><p>'+escape(v)+'</p></div>').join('')+'</div><a class="button" href="request.html?type='+row.category+'">'+'Заказать похожее видео'+'</a> <a class="textlink" href="brief.html?type='+row.category+'">Рассчитать стоимость</a>';
+      status.innerHTML = '<a class="textlink" href="cases.html?category='+row.category+'">К каталогу</a><p class="eyebrow">'+(media.label==='Кейс'?'Кейс':'Демонстрационный материал')+' / '+escape(row.title)+'</p><h1 class="section-title">'+escape(row.subtitle)+'</h1><div class="video-shell'+(media.vertical?' video-shell-vertical':'')+'"><video controls playsinline preload="metadata" aria-label="'+escape(row.subtitle)+'" poster="assets/media/'+media.base+'.webp" src="assets/media/'+media.base+'.mp4"></video></div><p>'+media.caption+'</p><div class="detail-copy">'+[['Задача',row.task],['Монтаж и графика',row.method],['Результат',row.result]].map(([k,v])=>'<div><h2>'+k+'</h2><p>'+escape(v)+'</p></div>').join('')+'</div><a class="button" href="request.html?type='+row.category+'">'+'Заказать похожее видео'+'</a> <a class="textlink" href="brief.html?type='+row.category+'">Рассчитать стоимость</a>';
       return;
     }
     function filter(key) {
