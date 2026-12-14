@@ -93,7 +93,7 @@ try {
     await page.locator('#cut-reward').evaluate(el=>el.hidden=true);
     await page.screenshot({path:'qa/screenshots/home-'+width+'.png',fullPage:true});
     // Verify every public page, the restored demo, and legal text at each viewport.
-    const routes=['/cases.html','/team.html','/case.html','/brief.html','/account.html','/account-project.html','/account-settings.html','/success.html','/legal/privacy.html','/legal/consent.html'];
+    const routes=['/cases.html','/team.html','/case.html','/brief.html','/request.html','/account.html','/account-project.html','/account-settings.html','/success.html','/legal/privacy.html','/legal/consent.html'];
     for(const route of routes){
       const result=await page.goto(base+route,{waitUntil:'domcontentloaded'});
       check(result?.ok(),'Route '+route+' inaccessible at '+width);
@@ -113,65 +113,69 @@ try {
   await mockYandex(page);
   const errors = [];
   page.on('pageerror', e=>errors.push(e.message));
-  await page.goto(base+'/brief.html?promo=CUT10',{waitUntil:'domcontentloaded'});
+  // Primary request is independent of the calculator.
+  await page.goto(base+'/request.html?promo=CUT10',{waitUntil:'domcontentloaded'});
+  await page.locator('#quick-request').waitFor();
+  check(await page.locator('#wizard').count()===0,'Short request unexpectedly contains wizard');
+  check(await page.locator('#tabel-yandex-order').count()===0,'Optional external form loaded before request');
+  await page.locator('#quick-request button[type="submit"]').click();
+  check(await page.locator('#quick-error').isVisible(),'Empty contact accepted');
+  await page.locator('#quick-contact').fill('@example_demo');
+  await page.locator('#quick-request button[type="submit"]').click();
+  check(await page.locator('#quick-result').isVisible(),'Draft not prepared');
+  const draft=new URL(await page.locator('#telegram-draft').getAttribute('href'));
+  check(draft.hostname==='t.me'&&draft.searchParams.get('text').includes('@example_demo')&&draft.searchParams.get('text').includes('CUT10'),'Draft contact or promo missing');
+  await page.locator('#open-calculator').click();
   await page.locator('#wizard:not([hidden])').waitFor();
   await page.locator('select[name="type"]').selectOption({label:'Мероприятие'});
-  await page.locator('#next').click();
   await page.locator('select[name="duration"]').selectOption({label:'До 1 минуты'});
-  await page.locator('select[name="format"]').selectOption({index:1});
-  await page.locator('select[name="purpose"]').selectOption({index:1});
-  await page.locator('#next').click();
-  await page.locator('input[name="materials"][value="Видеозаписи"]').check();
   await page.locator('select[name="volume"]').selectOption({label:'До 30 минут'});
   await page.locator('#next').click();
   await page.locator('input[name="graphics"]').check();
   const nativeDate=page.locator('input[name="date"]');
-  check(await page.locator('.brief-date-display').textContent()==='Выберите дату','Date hint is missing');
+  check(await page.locator('.brief-date-display').textContent()==='Выберите дату','Date hint missing');
   const future=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
   await nativeDate.fill(future);
-  check((await page.locator('.brief-date-display').textContent())===future.slice(8)+'.'+future.slice(5,7)+'.'+future.slice(0,4),
-    'Selected date did not replace hint');
+  check((await page.locator('.brief-date-display').textContent())===future.slice(8)+'.'+future.slice(5,7)+'.'+future.slice(0,4),'Date display broken');
   await nativeDate.fill('');
-  check((await page.locator('.brief-date-display').textContent())==='Выберите дату','Date hint did not reappear');
+  check((await page.locator('.brief-date-display').textContent())==='Выберите дату','Date hint not restored');
+  await page.locator('#back').click();
+  check(await page.locator('select[name="type"]').inputValue()==='Мероприятие','Back lost project type');
   await page.locator('#next').click();
-  check(await page.locator('.brief-order-details').count()===1,'Compact estimate missing');
-  check(!(await page.locator('.brief-order-details').evaluate(el=>el.open)),'Estimate should start collapsed');
-  check(await page.locator('.brief--final .brief-side').isHidden(),'Duplicate price sidebar should be hidden on final step');
+  check(await page.locator('input[name="graphics"]').isChecked(),'Back lost extra option');
+  await page.locator('#next').click();
+  check((await page.locator('#count').textContent()).includes('3 из 3'),'Calculator not three steps');
+  check(await page.locator('#tabel-yandex-order').count()===0,'Calculator contains external form');
+  check((await page.locator('.brief-order-price').textContent()).replace(/\D/g,'')==='8100','Wrong discounted estimate');
   await page.locator('.brief-order-summary').click();
-  check(await page.locator('.brief-order-details').evaluate(el=>el.open),'Estimate could not expand');
-  await page.locator('.brief-order-summary').click();
-  check(!(await page.locator('.brief-order-details').evaluate(el=>el.open)),'Estimate did not collapse');
-  await page.locator('.brief-promo-details > summary').click();
-  const iframe = page.locator('#tabel-yandex-order');
-  await iframe.waitFor();
-  const link = new URL(await iframe.getAttribute('src'));
-  await page.evaluate(() => {window.__originalYandexIframe=document.getElementById('tabel-yandex-order');window.__briefMarker='preserve-brief';});
-  await page.locator('#promoCode').press('Enter');
-  check(await page.evaluate(() => window.__originalYandexIframe===document.getElementById('tabel-yandex-order')),
-    'Enter silently reloaded embedded Yandex form');
+  check(await page.locator('.brief-order-details').evaluate(el=>el.open),'Summary does not expand');
+  await page.locator('#promoCode').fill('NO-DISCOUNT');
   await page.locator('#applyPromo').click();
-  check(await page.evaluate(() => window.__originalYandexIframe===document.getElementById('tabel-yandex-order')),
-    'Applying unchanged promo silently reloaded Yandex form');
-  check(await page.evaluate(() => window.__briefMarker==='preserve-brief'),
-    'Promo interaction reloaded outer brief document');
-  check(await page.locator('#next').isHidden(),'Wizard continue button was visible inside final embedded form step');
-  check(link.hostname==='forms.yandex.ru','Wrong Yandex endpoint');
-  check(link.searchParams.get('estimate_rub')==='8100','Promo estimate not passed: '+link);
-  check(link.searchParams.get('brief_summary').includes('Мероприятие'),'Brief data absent');
-  check(link.searchParams.get('brief_summary').includes('CUT10'),'Promo missing in summary');
+  check((await page.locator('.brief-order-price').textContent()).replace(/\D/g,'')==='9000','Promo removal failed');
+  await page.locator('#promoCode').fill('CUT10');
+  await page.locator('#applyPromo').click();
+  await page.locator('#continueRequest').click();
+  await page.locator('#quick-request').waitFor();
+  check((await page.locator('#request-estimate').textContent()).replace(/\D/g,'').includes('8100'),'Estimate lost on request page');
+  await page.locator('#full-request > summary').click();
+  const iframe=page.locator('#tabel-yandex-order');await iframe.waitFor();
+  const link=new URL(await iframe.getAttribute('src'));
+  check(link.hostname==='forms.yandex.ru'&&link.searchParams.get('estimate_rub')==='8100','Wrong Yandex estimate');
+  check(link.searchParams.get('brief_summary').includes('Мероприятие')&&link.searchParams.get('brief_summary').includes('CUT10'),'Yandex summary lost');
+  await page.locator('#full-request > summary').click();
+  await page.locator('#open-calculator').click();
   await page.locator('#restartBrief').click();
-  check((await page.locator('#count').textContent()).includes('1 из 5'),'New application does not reset wizard');
-  check(errors.length===0,'Brief JS errors: '+errors.join('; '));
+  check((await page.locator('#count').textContent()).includes('1 из 3'),'Reset failed');
+  check(errors.length===0,'New flow JS errors: '+errors.join('; '));
   await page.screenshot({path:'qa/screenshots/brief-mobile.png',fullPage:true});
-  await page.goto(base+'/brief.html?submitted=1',{waitUntil:'domcontentloaded'});
-  await page.locator('#wizard:not([hidden])').waitFor();
-  check((await page.locator('#count').textContent()).includes('1 из 5'),'Submit redirect reset broken');
+  await page.goto(base+'/request.html',{waitUntil:'domcontentloaded'});
+  await page.screenshot({path:'qa/screenshots/request-mobile.png',fullPage:true});
   for(const path of ['/cases.html','/team.html','/case.html','/success.html','/account.html','/account-project.html','/account-settings.html','/legal/privacy.html','/legal/consent.html']){
     const result = await page.goto(base+path,{waitUntil:'domcontentloaded'});
     check(result?.ok(),'Route broken '+path);
   }
   await page.close();
-  process.stdout.write('Brief, promo, iframe values, reset, and route smoke tests PASS\n');
+  process.stdout.write('Independent request, three-step brief, back, promo, Yandex transfer and reset PASS\n');
 } finally {
   await browser.close();
 }
