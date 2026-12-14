@@ -246,7 +246,7 @@ body[data-page="index"] #main > #home.hero-video-bg{position:relative;isolation:
     <p class="cut-intro">Поймайте пять склеек: нажмите «Склейка» или пробел, когда курсор на стыке клипов. Промокод — 10%.</p>
     <div class="cut-deck">
       <div class="cut-meta"><span id="cut-round">0 / 5</span><span id="cut-score">0 / 500</span></div>
-      <div class="cut-track" aria-hidden="true"><div class="cut-clips"><span id="cut-a" style="width:50%">CLIP_01</span><span style="flex:1">CLIP_02</span></div><div class="cut-target" style="left:50%"></div><div class="cut-cursor"></div></div>
+      <div class="cut-track" aria-hidden="true"><div class="cut-clips"><span id="cut-a" style="width:50%">КЛИП 01</span><span style="flex:1">КЛИП 02</span></div><div class="cut-target" style="left:50%"></div><div class="cut-cursor"></div></div>
       <div class="cut-ruler"><span>00:00</span><span>00:01</span><span>00:02</span><span>00:03</span></div>
       <p class="cut-status" role="status" aria-live="polite">Готовы к монтажу?</p>
       <button type="button" class="button" id="cut-hit">Начать игру</button>
@@ -267,14 +267,14 @@ body[data-page="index"] #main > #home.hero-video-bg{position:relative;isolation:
       if(!active)return;
       const pos=Math.min(100,(now-start)/duration*100);
       cursor.style.left=pos+'%';
-      if(pos>=100)finish(0,'MISSED CUT — промах');
+      if(pos>=100)finish(0,'Промах');
       else frame=requestAnimationFrame(tick);
     }
     function play(){
       if(active){
         const pos=Math.min(100,(performance.now()-start)/duration*100);
         const error=Math.abs(pos-target);
-        finish(error<=2?100:error<=5?60:0,error<=2?'PERFECT CUT — идеально':error<=5?'GOOD CUT — хорошая склейка':'MISSED CUT — промах');
+        finish(error<=2?100:error<=5?60:0,error<=2?'Идеальная склейка':error<=5?'Хорошая склейка':'Промах');
         return;
       }
       if(round===5){round=0;score=0;panel.querySelector('#cut-reward').hidden=true;panel.querySelector('#cut-copy-status').textContent='';panel.querySelector('#cut-score').textContent='0 / 500';}
