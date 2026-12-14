@@ -89,7 +89,7 @@ async function showCatalog() {
     }
     function filter(key) {
       const matches = rows.filter(r => key==='all' || r.category===key);
-      $('#catalog').innerHTML = matches.map(r => '<article class="case-card"><a href="case.html?id='+r.id+'"><img class="case-thumb" src="assets/media/'+caseMedia(r).base+'.webp" alt=""><div class="case-body"><div><span class="eyebrow">'+caseMedia(r).label+' / '+escape(r.title)+'</span><h3>'+escape(r.subtitle)+'</h3><p>'+escape(r.task)+'</p></div></div></a></article>').join('');
+      $('#catalog').innerHTML = matches.map(r => '<article class="case-card"><a href="case.html?id='+r.id+'"><img class="case-thumb" src="assets/media/'+(r.id==='creator-01'?'creator-rils-cover':caseMedia(r).base)+'.webp" alt=""><div class="case-body"><div><span class="eyebrow">'+caseMedia(r).label+' / '+escape(r.title)+'</span><h3>'+escape(r.subtitle)+'</h3><p>'+escape(r.task)+'</p></div></div></a></article>').join('');
       status.textContent = matches.length ? 'Показано форматов: '+matches.length : 'Форматов в этой категории пока нет. Выберите «Все».';
       document.querySelectorAll('[data-filter]').forEach(btn => {
         const active = btn.dataset.filter === key;
