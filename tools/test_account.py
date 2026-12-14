@@ -24,12 +24,14 @@ for path,view in PAGES.items():
         if target and not (ROOT/target).is_file():
             errors.append(path+": missing "+target)
 # Main navigation is intentionally simplified; account demo remains available via direct URL.
-for path in ("index.html","cases.html","case.html","brief.html","team.html","success.html"):
+for path in ("index.html","cases.html","case.html","brief.html","request.html","team.html","success.html"):
     html=(ROOT/path).read_text(encoding="utf-8")
     if '<a href="brief.html">Бриф</a>' in html:
         errors.append(path+": obsolete brief link")
-    if 'class="nav-cta" href="brief.html"' not in html:
+    if 'class="nav-cta" href="request.html"' not in html:
         errors.append(path+": application CTA missing")
+    if '<a href="brief.html">Рассчитать стоимость</a>' not in html:
+        errors.append(path+": independent calculator link missing")
 js=(ROOT/"assets/account.js").read_text(encoding="utf-8")
 for keyword in ("sessionStorage","downloadDemoBrief","resetDemo","reviewedCheck","reduceMotion"):
     if keyword not in js:errors.append("account.js: missing "+keyword)
