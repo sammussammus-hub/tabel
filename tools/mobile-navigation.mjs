@@ -80,15 +80,16 @@ for(const [engine,browserType] of engines) {
     await preserve(page,'brief-'+engine,()=>page.locator('#applyPromo').tap());
     check((await page.locator('.brief-order-price').textContent()).replace(/\D/g,'')==='9000','Explicit promo change failed');
     await page.locator('#continueRequest').tap();
-    await page.locator('#full-request > summary').tap();
-    const iframe=page.locator('#tabel-yandex-order');await iframe.waitFor();
-    check(new URL(await iframe.getAttribute('src')).searchParams.get('estimate_rub')==='9000','Yandex estimate lost');
-    await page.locator('#full-request > summary').tap();
+    check(await page.locator('#full-request, #tabel-yandex-order').count()===0,'Removed Yandex form still present');
+    await page.locator('#quick-contact').fill('@example_demo');
+    await page.locator('#quick-request button[type="submit"]').tap();
+    const transferred=new URL(await page.locator('#telegram-draft').getAttribute('href')).searchParams.get('text');
+    check(transferred.includes('Мероприятие')&&transferred.replace(/\D/g,'').includes('9000'),'Telegram draft estimate lost');
     await page.locator('#open-calculator').tap();
     await page.locator('#restartBrief').tap();
     check((await page.locator('#count').textContent()).includes('1 из 3'),'New calculation failed to reset in '+engine);
     check(errors.length===0,engine+' mobile JS errors '+errors.join('; '));
-    console.log(engine+' mobile touch navigation, 15 accordion taps, game, filters, separate request, calculator and Yandex transfer: PASS');
+    console.log(engine+' mobile touch navigation, 15 accordion taps, game, filters, separate request, calculator and Telegram draft transfer: PASS');
     await page.close();
   } finally {await browser.close();}
 }
