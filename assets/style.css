@@ -517,3 +517,7 @@ body{font-size:16px;line-height:1.55}
  .brief-form-foot{gap:8px}
  .brief-form-foot .button{width:100%;justify-content:center}
 }
+
+/* Preserve native portrait framing for the creator PILS case. */
+#detail .video-shell.video-shell-vertical{width:100%;max-width:405px;aspect-ratio:9/16}
+#detail .video-shell-vertical video{object-fit:contain;background:#080808}

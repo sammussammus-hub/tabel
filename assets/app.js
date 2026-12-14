@@ -67,6 +67,11 @@ async function catalog() {
     return row;
   });
 }
+function caseMedia(row) {
+  return row.id==='creator-01'
+    ? {base:'creator-pils',label:'Кейс',caption:'Вертикальный ролик · 13 секунд · со звуком',vertical:true}
+    : {base:row.category,label:'Демо',caption:'Фрагмент студийного 3D-ролика · 2 секунды · без звука',vertical:false};
+}
 async function showCatalog() {
   const status = $('#catalogStatus') || $('#detail');
   try {
@@ -78,12 +83,13 @@ async function showCatalog() {
         return;
       }
       document.title = row.subtitle + ' · ТАБЕЛЬ';
-      status.innerHTML = '<a class="textlink" href="cases.html?category='+row.category+'">К каталогу</a><p class="eyebrow">Демонстрационный материал / '+escape(row.title)+'</p><h1 class="section-title">'+escape(row.subtitle)+'</h1><div class="video-shell"><video controls playsinline preload="metadata" aria-label="'+escape(row.subtitle)+'" poster="assets/media/'+row.category+'.webp" src="assets/media/'+row.category+'.mp4"></video></div><p>Фрагмент студийного 3D-ролика · 2 секунды · без звука</p><div class="detail-copy">'+[['Задача',row.task],['Монтаж и графика',row.method],['Результат',row.result]].map(([k,v])=>'<div><h2>'+k+'</h2><p>'+escape(v)+'</p></div>').join('')+'</div><a class="button" href="request.html?type='+row.category+'">'+'Заказать похожее видео'+'</a> <a class="textlink" href="brief.html?type='+row.category+'">Рассчитать стоимость</a>';
+      const media=caseMedia(row);
+      status.innerHTML = '<a class="textlink" href="cases.html?category='+row.category+'">К каталогу</a><p class="eyebrow">'+(media.vertical?'Кейс':'Демонстрационный материал')+' / '+escape(row.title)+'</p><h1 class="section-title">'+escape(row.subtitle)+'</h1><div class="video-shell'+(media.vertical?' video-shell-vertical':'')+'"><video controls playsinline preload="metadata" aria-label="'+escape(row.subtitle)+'" poster="assets/media/'+media.base+'.webp" src="assets/media/'+media.base+'.mp4"></video></div><p>'+media.caption+'</p><div class="detail-copy">'+[['Задача',row.task],['Монтаж и графика',row.method],['Результат',row.result]].map(([k,v])=>'<div><h2>'+k+'</h2><p>'+escape(v)+'</p></div>').join('')+'</div><a class="button" href="request.html?type='+row.category+'">'+'Заказать похожее видео'+'</a> <a class="textlink" href="brief.html?type='+row.category+'">Рассчитать стоимость</a>';
       return;
     }
     function filter(key) {
       const matches = rows.filter(r => key==='all' || r.category===key);
-      $('#catalog').innerHTML = matches.map(r => '<article class="case-card"><a href="case.html?id='+r.id+'"><img class="case-thumb" src="assets/media/'+r.category+'.webp" alt=""><div class="case-body"><div><span class="eyebrow">Демо / '+escape(r.title)+'</span><h3>'+escape(r.subtitle)+'</h3><p>'+escape(r.task)+'</p></div></div></a></article>').join('');
+      $('#catalog').innerHTML = matches.map(r => '<article class="case-card"><a href="case.html?id='+r.id+'"><img class="case-thumb" src="assets/media/'+caseMedia(r).base+'.webp" alt=""><div class="case-body"><div><span class="eyebrow">'+caseMedia(r).label+' / '+escape(r.title)+'</span><h3>'+escape(r.subtitle)+'</h3><p>'+escape(r.task)+'</p></div></div></a></article>').join('');
       status.textContent = matches.length ? 'Показано форматов: '+matches.length : 'Форматов в этой категории пока нет. Выберите «Все».';
       document.querySelectorAll('[data-filter]').forEach(btn => {
         const active = btn.dataset.filter === key;
