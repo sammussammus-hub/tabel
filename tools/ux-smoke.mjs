@@ -114,6 +114,8 @@ try {
   const errors = [];
   page.on('pageerror', e=>errors.push(e.message));
   // Primary request is independent of the calculator.
+  // Capture outgoing Telegram links without opening a real chat.
+  await page.addInitScript(()=>{window.open=(url)=>{window.__telegramUrl=String(url);return null;};});
   await page.goto(base+'/request.html?promo=CUT10',{waitUntil:'domcontentloaded'});
   await page.locator('#quick-request').waitFor();
   check(await page.locator('#wizard').count()===0,'Short request unexpectedly contains wizard');
@@ -122,9 +124,9 @@ try {
   check(await page.locator('#quick-error').isVisible(),'Empty contact accepted');
   await page.locator('#quick-contact').fill('@example_demo');
   await page.locator('#quick-request button[type="submit"]').click();
-  check(await page.locator('#quick-result').isVisible(),'Draft not prepared');
-  const draft=new URL(await page.locator('#telegram-draft').getAttribute('href'));
-  check(draft.hostname==='t.me'&&draft.searchParams.get('text').includes('@example_demo')&&draft.searchParams.get('text').includes('CUT10'),'Draft contact or promo missing');
+  check(await page.evaluate(()=>Boolean(window.__telegramUrl)),'Telegram navigation missing');
+  const draft=new URL(await page.evaluate(()=>window.__telegramUrl));
+  check(draft.hostname==='t.me'&&draft.pathname==='/yulvim'&&draft.searchParams.get('text').includes('@example_demo')&&draft.searchParams.get('text').includes('CUT10'),'Draft contact or promo missing');
   await page.locator('#open-calculator').click();
   await page.locator('#wizard:not([hidden])').waitFor();
   await page.locator('select[name="type"]').selectOption({label:'Мероприятие'});
@@ -160,7 +162,7 @@ try {
   check(await page.locator('#full-request, #tabel-yandex-order').count()===0,'Removed Yandex form still present');
   await page.locator('#quick-contact').fill('@example_demo');
   await page.locator('#quick-request button[type="submit"]').click();
-  const transferred=new URL(await page.locator('#telegram-draft').getAttribute('href')).searchParams.get('text');
+  const transferred=new URL(await page.evaluate(()=>window.__telegramUrl)).searchParams.get('text');
   check(transferred.includes('Мероприятие')&&transferred.includes('CUT10')&&transferred.replace(/\D/g,'').includes('8100'),'Telegram draft lost estimate or parameters');
   await page.locator('#open-calculator').click();
   await page.locator('#restartBrief').click();
