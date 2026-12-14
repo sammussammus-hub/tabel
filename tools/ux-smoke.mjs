@@ -157,12 +157,11 @@ try {
   await page.locator('#continueRequest').click();
   await page.locator('#quick-request').waitFor();
   check((await page.locator('#request-estimate').textContent()).replace(/\D/g,'').includes('8100'),'Estimate lost on request page');
-  await page.locator('#full-request > summary').click();
-  const iframe=page.locator('#tabel-yandex-order');await iframe.waitFor();
-  const link=new URL(await iframe.getAttribute('src'));
-  check(link.hostname==='forms.yandex.ru'&&link.searchParams.get('estimate_rub')==='8100','Wrong Yandex estimate');
-  check(link.searchParams.get('brief_summary').includes('Мероприятие')&&link.searchParams.get('brief_summary').includes('CUT10'),'Yandex summary lost');
-  await page.locator('#full-request > summary').click();
+  check(await page.locator('#full-request, #tabel-yandex-order').count()===0,'Removed Yandex form still present');
+  await page.locator('#quick-contact').fill('@example_demo');
+  await page.locator('#quick-request button[type="submit"]').click();
+  const transferred=new URL(await page.locator('#telegram-draft').getAttribute('href')).searchParams.get('text');
+  check(transferred.includes('Мероприятие')&&transferred.includes('CUT10')&&transferred.replace(/\D/g,'').includes('8100'),'Telegram draft lost estimate or parameters');
   await page.locator('#open-calculator').click();
   await page.locator('#restartBrief').click();
   check((await page.locator('#count').textContent()).includes('1 из 3'),'Reset failed');
@@ -175,7 +174,7 @@ try {
     check(result?.ok(),'Route broken '+path);
   }
   await page.close();
-  process.stdout.write('Independent request, three-step brief, back, promo, Yandex transfer and reset PASS\n');
+  process.stdout.write('Independent request, three-step brief, back, promo, Telegram draft transfer and reset PASS\n');
 } finally {
   await browser.close();
 }
