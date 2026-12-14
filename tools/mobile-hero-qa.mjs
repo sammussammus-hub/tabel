@@ -60,7 +60,7 @@ for(const [name,engine] of engines){
         throw Error(name+' '+width+' oversized blank mobile hero: '+JSON.stringify(metrics));
       if(metrics.poster!=='assets/media/TABEL_hero_poster.jpg'||!metrics.bgImage.includes('TABEL_hero_poster.jpg'))
         throw Error(name+' '+width+' missing poster fallback');
-      if(!metrics.ogTitle?.includes('ТАБЕЛЬ')||!metrics.ogDescription||!metrics.ogImage?.endsWith('/TABEL_telegram_preview.jpg'))
+      if(!metrics.ogTitle?.includes('ТАБЕЛЬ')||!metrics.ogDescription||!metrics.ogImage?.endsWith('/TABEL_telegram_preview_v2.png'))
         throw Error(name+' '+width+' Open Graph preview metadata missing');
       if(metrics.bodyWidth>metrics.viewport+1) throw Error(name+' '+width+' horizontal overflow: '+JSON.stringify(metrics));
       if(Math.abs(metrics.headerTop)>2) throw Error(name+' '+width+' header not flush at top: '+metrics.headerTop);
